@@ -3,10 +3,18 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import LoginPage from "./LoginPage";
 
-const { signInEmailMock } = vi.hoisted(() => ({ signInEmailMock: vi.fn() }));
+const { signInEmailMock, getSessionMock, hydrateSessionMock } = vi.hoisted(() => ({
+  signInEmailMock: vi.fn(),
+  getSessionMock: vi.fn(),
+  hydrateSessionMock: vi.fn(),
+}));
 
 vi.mock("../../lib/auth-client", () => ({
-  authClient: { signIn: { email: signInEmailMock } },
+  authClient: {
+    signIn: { email: signInEmailMock },
+    getSession: getSessionMock,
+    hydrateSession: hydrateSessionMock,
+  },
 }));
 
 function renderPage(
@@ -34,6 +42,8 @@ function fillAndSubmit(email = "admin@example.com", password = "rahasia123") {
 
 beforeEach(() => {
   signInEmailMock.mockReset();
+  getSessionMock.mockReset().mockResolvedValue({ data: null, error: null });
+  hydrateSessionMock.mockReset();
 });
 
 afterEach(() => {
@@ -52,6 +62,21 @@ describe("LoginPage", () => {
       email: "admin@example.com",
       password: "rahasia123",
     });
+  });
+
+  it("hydrates the session atom with the fetched session before navigating", async () => {
+    const session = { session: { id: "session-1" }, user: { id: "user-1" } };
+    signInEmailMock.mockResolvedValue({
+      data: { redirect: false, token: "token-1", user: session.user },
+      error: null,
+    });
+    getSessionMock.mockResolvedValue({ data: session, error: null });
+
+    renderPage();
+    fillAndSubmit();
+
+    expect(await screen.findByText("Dashboard admin")).toBeInTheDocument();
+    expect(hydrateSessionMock).toHaveBeenCalledWith(session);
   });
 
   it("shows the server error message when sign in fails", async () => {

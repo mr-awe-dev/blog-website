@@ -36,10 +36,15 @@ export default function SetupPage() {
       email,
       password,
     });
-    return signInError
-      ? (signInError.message ??
-          "Akun sudah ada, tetapi gagal masuk. Periksa email dan password.")
-      : null;
+    if (signInError) {
+      return (
+        signInError.message ??
+        "Akun sudah ada, tetapi gagal masuk. Periksa email dan password."
+      );
+    }
+    const { data: session } = await authClient.getSession();
+    if (session) authClient.hydrateSession(session);
+    return null;
   }
 
   async function promoteToAdmin() {

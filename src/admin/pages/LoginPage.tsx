@@ -26,6 +26,8 @@ export default function LoginPage() {
         setError(signInError.message ?? "Gagal masuk. Coba lagi.");
         return;
       }
+      const { data: session } = await authClient.getSession();
+      if (session) authClient.hydrateSession(session);
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from && from.startsWith("/admin") ? from : "/admin", {
         replace: true,
