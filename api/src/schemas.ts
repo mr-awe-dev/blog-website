@@ -3,6 +3,10 @@ import { isSafeHref } from "./lib/href";
 
 const nullableUuid = z.uuid().nullable();
 const safeHref = z.string().refine(isSafeHref);
+const slug = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 export const siteSettingsSchema = z.object({
   siteName: z.string(),
@@ -102,3 +106,36 @@ export const visibleStatusSchema = z.object({ visible: z.boolean() });
 export const enabledStatusSchema = z.object({ enabled: z.boolean() });
 
 export const reorderSchema = z.object({ ids: z.array(z.uuid()) });
+
+export const contentStatusEnum = z.enum(["draft", "published"]);
+
+export const contentStatusSchema = z.object({ status: contentStatusEnum });
+
+export const articleInputSchema = z.object({
+  slug,
+  title: z.string().min(1),
+  excerpt: z.string(),
+  bodyMd: z.string(),
+  thumbnailMediaId: nullableUuid,
+  imageAlt: z.string(),
+  author: z.string(),
+  category: z.string(),
+  metaTitle: z.string(),
+  metaDescription: z.string(),
+  publishedAt: z.iso.datetime().nullable(),
+  status: contentStatusEnum,
+  isTrending: z.boolean(),
+  visible: z.boolean(),
+});
+
+export const pageInputSchema = z.object({
+  slug,
+  title: z.string().min(1),
+  bodyMd: z.string(),
+  metaTitle: z.string(),
+  metaDescription: z.string(),
+  ogMediaId: nullableUuid,
+  status: contentStatusEnum,
+  visible: z.boolean(),
+  sortOrder: z.number().int(),
+});
