@@ -37,6 +37,8 @@ import ArticlesListPage from "./admin/pages/ArticlesListPage";
 import ArticleEditorPage from "./admin/pages/ArticleEditorPage";
 import PagesListPage from "./admin/pages/PagesListPage";
 import PageEditorPage from "./admin/pages/PageEditorPage";
+import FaqPage from "./admin/pages/FaqPage";
+import FooterPage from "./admin/pages/FooterPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
@@ -187,11 +189,8 @@ function AdminRoutes() {
           <Route path="pages" element={<PagesListPage />} />
           <Route path="pages/new" element={<PageEditorPage />} />
           <Route path="pages/:id" element={<PageEditorPage />} />
-          <Route path="faq" element={<AdminSectionPlaceholder title="FAQ" />} />
-          <Route
-            path="footer"
-            element={<AdminSectionPlaceholder title="Footer" />}
-          />
+          <Route path="faq" element={<FaqPage />} />
+          <Route path="footer" element={<FooterPage />} />
           <Route
             path="media"
             element={<AdminSectionPlaceholder title="Media" />}
