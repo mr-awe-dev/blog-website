@@ -8,6 +8,13 @@
       "when": 1797685292919,
       "tag": "0000_pink_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797692468971,
+      "tag": "0001_fuzzy_loners",
+      "breakpoints": true
     }
   ]
 }

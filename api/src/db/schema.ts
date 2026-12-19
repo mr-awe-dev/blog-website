@@ -108,9 +108,9 @@ export const heroSlides = pgTable(
   "hero_slides",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    mediaId: uuid("media_id")
-      .notNull()
-      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    mediaId: uuid("media_id").references(() => mediaAssets.id, {
+      onDelete: "restrict",
+    }),
     alt: text("alt").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     visible: boolean("visible").notNull().default(true),
@@ -138,9 +138,10 @@ export const articles = pgTable(
     title: text("title").notNull(),
     excerpt: text("excerpt").notNull().default(""),
     bodyMd: text("body_md").notNull().default(""),
-    thumbnailMediaId: uuid("thumbnail_media_id")
-      .notNull()
-      .references(() => mediaAssets.id, { onDelete: "restrict" }),
+    thumbnailMediaId: uuid("thumbnail_media_id").references(
+      () => mediaAssets.id,
+      { onDelete: "restrict" },
+    ),
     imageAlt: text("image_alt").notNull().default(""),
     author: text("author").notNull().default(""),
     category: text("category").notNull().default(""),

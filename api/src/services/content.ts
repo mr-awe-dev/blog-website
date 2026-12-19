@@ -170,7 +170,7 @@ export async function getSiteContent(db: Db): Promise<PublicSiteContent> {
         visible: heroRow.visible,
         slides: slideRows.map((slide) => ({
           id: slide.id,
-          imageUrl: mediaUrl(keys.get(slide.mediaId)),
+          imageUrl: imageUrl(keys, slide.mediaId),
           alt: slide.alt,
         })),
       }
@@ -261,7 +261,7 @@ export async function listPublishedArticles(
       slug: row.slug,
       title: row.title,
       excerpt: row.excerpt,
-      imageUrl: mediaUrl(keys.get(row.thumbnailMediaId)),
+      imageUrl: imageUrl(keys, row.thumbnailMediaId),
       imageAlt: row.imageAlt,
       author: row.author,
       category: row.category,
@@ -307,7 +307,7 @@ export async function getPublishedArticleBySlug(
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt,
-    imageUrl: mediaUrl(keys.get(row.thumbnailMediaId)),
+    imageUrl: imageUrl(keys, row.thumbnailMediaId),
     imageAlt: row.imageAlt,
     author: row.author,
     category: row.category,
