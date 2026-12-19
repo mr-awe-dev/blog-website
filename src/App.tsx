@@ -1,13 +1,22 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import type {
+  Paginated,
+  PublicArticleSummary,
+  PublicSiteContent,
+} from "../shared/types";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
-import TrendingArticles from "./components/TrendingArticles";
+import TrendingArticles, {
+  type TrendingArticle,
+} from "./components/TrendingArticles";
 import FAQSection from "./components/FAQSection";
 import Footer from "./components/Footer";
 import Preloader from "./components/Preloader";
 import NotFound from "./pages/NotFound";
 import ComingSoon from "./pages/ComingSoon";
+import { apiGet } from "./lib/api";
+import { useSiteContent } from "./lib/use-site-content";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 const ScrollToTop = () => {
@@ -18,13 +27,48 @@ const ScrollToTop = () => {
   return null;
 };
 
-function HomePage() {
+function useTrendingArticles(limit: number): TrendingArticle[] | undefined {
+  const [articles, setArticles] = useState<TrendingArticle[] | undefined>();
+
+  useEffect(() => {
+    let active = true;
+
+    apiGet<Paginated<PublicArticleSummary>>(
+      `/api/public/articles?page=1&limit=${Math.max(limit, 1)}`,
+    )
+      .then((page) => {
+        if (!active || !page) return;
+        setArticles(
+          page.items.map((item) => ({
+            id: item.id,
+            image: item.imageUrl ?? "",
+            title: item.title,
+            description: item.excerpt,
+            href: `/blog/${item.slug}`,
+          })),
+        );
+      })
+      .catch(() => {
+        if (active) setArticles(undefined);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [limit]);
+
+  return articles;
+}
+
+function HomePage({ content }: { content: PublicSiteContent }) {
+  const articles = useTrendingArticles(content.trending.displayLimit);
+
   return (
     <>
-      <HeroSection />
+      <HeroSection hero={content.hero} />
       <main className="relative z-10">
-        <TrendingArticles />
-        <FAQSection />
+        <TrendingArticles section={content.trending} articles={articles} />
+        <FAQSection section={content.faq} items={content.faq.items} />
       </main>
     </>
   );
@@ -32,6 +76,7 @@ function HomePage() {
 
 function App() {
   const [isLoaded, setIsLoaded] = useState(false);
+  const { content } = useSiteContent();
 
   return (
     <BrowserRouter>
@@ -51,11 +96,16 @@ function App() {
 
           {isLoaded && (
             <>
-              <Header />
+              <Header
+                navItems={content.header.navItems}
+                contactLabel={content.header.contactLabel}
+                contactHref={content.header.contactHref}
+                brandName={content.settings.brandName}
+              />
 
               <div className="flex-grow">
                 <Routes>
-                  <Route path="/" element={<HomePage />} />
+                  <Route path="/" element={<HomePage content={content} />} />
                   <Route
                     path="/about"
                     element={<ComingSoon pageName="About Us" />}
@@ -72,7 +122,11 @@ function App() {
                 </Routes>
               </div>
 
-              <Footer />
+              <Footer
+                footer={content.footer}
+                brandName={content.settings.brandName}
+                socialLinks={content.footer.socialLinks}
+              />
             </>
           )}
         </div>

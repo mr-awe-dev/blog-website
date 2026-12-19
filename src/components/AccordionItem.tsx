@@ -5,7 +5,7 @@ import ImageWithFallback from "./ImageWithFallback";
 interface AccordionItemProps {
   title: string;
   content?: string;
-  image?: string;
+  image?: string | null;
   defaultOpen?: boolean;
 }
 
