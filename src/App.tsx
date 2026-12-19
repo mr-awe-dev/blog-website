@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import type {
   Paginated,
   PublicArticleSummary,
@@ -17,6 +24,11 @@ import NotFound from "./pages/NotFound";
 import BlogListPage from "./pages/BlogListPage";
 import ArticleDetailPage from "./pages/ArticleDetailPage";
 import DynamicPage from "./pages/DynamicPage";
+import AdminLayout from "./admin/AdminLayout";
+import AdminGuard from "./admin/AdminGuard";
+import LoginPage from "./admin/pages/LoginPage";
+import SetupPage from "./admin/pages/SetupPage";
+import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -76,6 +88,113 @@ function HomePage({ content }: { content: PublicSiteContent }) {
   );
 }
 
+function PublicLayout({
+  content,
+  isLoaded,
+  onPreloaderComplete,
+}: {
+  content: PublicSiteContent;
+  isLoaded: boolean;
+  onPreloaderComplete: () => void;
+}) {
+  return (
+    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-hidden transition-colors duration-300">
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-emerald-200/40 dark:bg-emerald-600/20 rounded-full blur-[120px] -translate-x-1/3 -translate-y-1/3 transition-colors duration-300" />
+        <div className="absolute bottom-0 right-0 w-[700px] h-[700px] bg-teal-200/40 dark:bg-teal-600/20 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3 transition-colors duration-300" />
+        <div className="absolute top-1/2 left-1/2 w-[500px] h-[500px] bg-green-100/50 dark:bg-green-600/20 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2 transition-colors duration-300" />
+      </div>
+
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Preloader onComplete={onPreloaderComplete} />
+
+        {isLoaded && (
+          <>
+            <Header
+              navItems={content.header.navItems}
+              contactLabel={content.header.contactLabel}
+              contactHref={content.header.contactHref}
+              brandName={content.settings.brandName}
+            />
+
+            <div className="flex-grow">
+              <Outlet />
+            </div>
+
+            <Footer
+              footer={content.footer}
+              brandName={content.settings.brandName}
+              socialLinks={content.footer.socialLinks}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminSectionPlaceholder({ title }: { title: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-8">
+      <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+      <p className="mt-2 text-sm text-slate-500">
+        Modul ini segera tersedia.
+      </p>
+    </div>
+  );
+}
+
+function AdminRoutes() {
+  return (
+    <ToastProvider>
+      <Routes>
+        <Route path="login" element={<LoginPage />} />
+        <Route path="setup" element={<SetupPage />} />
+        <Route
+          element={
+            <AdminGuard>
+              <AdminLayout />
+            </AdminGuard>
+          }
+        >
+          <Route index element={<AdminSectionPlaceholder title="Dashboard" />} />
+          <Route
+            path="website"
+            element={<AdminSectionPlaceholder title="Website" />}
+          />
+          <Route
+            path="navigation"
+            element={<AdminSectionPlaceholder title="Navigasi" />}
+          />
+          <Route path="hero" element={<AdminSectionPlaceholder title="Hero" />} />
+          <Route
+            path="articles"
+            element={<AdminSectionPlaceholder title="Artikel" />}
+          />
+          <Route
+            path="pages"
+            element={<AdminSectionPlaceholder title="Halaman" />}
+          />
+          <Route path="faq" element={<AdminSectionPlaceholder title="FAQ" />} />
+          <Route
+            path="footer"
+            element={<AdminSectionPlaceholder title="Footer" />}
+          />
+          <Route
+            path="media"
+            element={<AdminSectionPlaceholder title="Media" />}
+          />
+          <Route
+            path="settings"
+            element={<AdminSectionPlaceholder title="Pengaturan" />}
+          />
+        </Route>
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    </ToastProvider>
+  );
+}
+
 function App() {
   const [isLoaded, setIsLoaded] = useState(false);
   const { content } = useSiteContent();
@@ -86,44 +205,24 @@ function App() {
 
       <SpeedInsights />
 
-      <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-hidden transition-colors duration-300">
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-emerald-200/40 dark:bg-emerald-600/20 rounded-full blur-[120px] -translate-x-1/3 -translate-y-1/3 transition-colors duration-300" />
-          <div className="absolute bottom-0 right-0 w-[700px] h-[700px] bg-teal-200/40 dark:bg-teal-600/20 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3 transition-colors duration-300" />
-          <div className="absolute top-1/2 left-1/2 w-[500px] h-[500px] bg-green-100/50 dark:bg-green-600/20 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2 transition-colors duration-300" />
-        </div>
-
-        <div className="relative z-10 flex flex-col min-h-screen">
-          <Preloader onComplete={() => setIsLoaded(true)} />
-
-          {isLoaded && (
-            <>
-              <Header
-                navItems={content.header.navItems}
-                contactLabel={content.header.contactLabel}
-                contactHref={content.header.contactHref}
-                brandName={content.settings.brandName}
-              />
-
-              <div className="flex-grow">
-                <Routes>
-                  <Route path="/" element={<HomePage content={content} />} />
-                  <Route path="/blog" element={<BlogListPage />} />
-                  <Route path="/blog/:slug" element={<ArticleDetailPage />} />
-                  <Route path="/:slug" element={<DynamicPage />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </div>
-
-              <Footer
-                footer={content.footer}
-                brandName={content.settings.brandName}
-                socialLinks={content.footer.socialLinks}
-              />
-            </>
-          )}
-        </div>
-      </div>
+      <Routes>
+        <Route path="/admin/*" element={<AdminRoutes />} />
+        <Route
+          element={
+            <PublicLayout
+              content={content}
+              isLoaded={isLoaded}
+              onPreloaderComplete={() => setIsLoaded(true)}
+            />
+          }
+        >
+          <Route path="/" element={<HomePage content={content} />} />
+          <Route path="/blog" element={<BlogListPage />} />
+          <Route path="/blog/:slug" element={<ArticleDetailPage />} />
+          <Route path="/:slug" element={<DynamicPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }
