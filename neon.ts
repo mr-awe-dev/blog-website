@@ -10,5 +10,16 @@ export default defineConfig({
   auth: true,
   buckets: {
     uploads: { access: "private" },
+    media: { access: "public_read" },
+  },
+  functions: {
+    agrobcms: {
+      name: "AgroB CMS API",
+      source: "api/src/index.ts",
+      env: {
+        ALLOWED_ORIGINS: { value: process.env.ALLOWED_ORIGINS, required: true },
+        MEDIA_BUCKET: { value: process.env.MEDIA_BUCKET, required: true },
+      },
+    },
   },
 });
