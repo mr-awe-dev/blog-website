@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
-  BrowserRouter,
+  createBrowserRouter,
   Navigate,
   Outlet,
   Route,
+  RouterProvider,
   Routes,
   useLocation,
 } from "react-router-dom";
@@ -26,8 +27,10 @@ import ArticleDetailPage from "./pages/ArticleDetailPage";
 import DynamicPage from "./pages/DynamicPage";
 import AdminLayout from "./admin/AdminLayout";
 import AdminGuard from "./admin/AdminGuard";
+import DashboardPage from "./admin/pages/DashboardPage";
 import LoginPage from "./admin/pages/LoginPage";
 import SetupPage from "./admin/pages/SetupPage";
+import WebsiteSettingsPage from "./admin/pages/WebsiteSettingsPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
@@ -74,7 +77,24 @@ function useTrendingArticles(limit: number): TrendingArticle[] | undefined {
   return articles;
 }
 
-function HomePage({ content }: { content: PublicSiteContent }) {
+interface SiteShell {
+  content: PublicSiteContent;
+  isLoaded: boolean;
+  onPreloaderComplete: () => void;
+}
+
+const SiteShellContext = createContext<SiteShell | null>(null);
+
+function useSiteShell(): SiteShell {
+  const shell = useContext(SiteShellContext);
+  if (!shell) {
+    throw new Error("useSiteShell harus dipakai di dalam SiteShellContext");
+  }
+  return shell;
+}
+
+function HomePage() {
+  const { content } = useSiteShell();
   const articles = useTrendingArticles(content.trending.displayLimit);
 
   return (
@@ -88,15 +108,9 @@ function HomePage({ content }: { content: PublicSiteContent }) {
   );
 }
 
-function PublicLayout({
-  content,
-  isLoaded,
-  onPreloaderComplete,
-}: {
-  content: PublicSiteContent;
-  isLoaded: boolean;
-  onPreloaderComplete: () => void;
-}) {
+function PublicLayout() {
+  const { content, isLoaded, onPreloaderComplete } = useSiteShell();
+
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-hidden transition-colors duration-300">
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -157,11 +171,8 @@ function AdminRoutes() {
             </AdminGuard>
           }
         >
-          <Route index element={<AdminSectionPlaceholder title="Dashboard" />} />
-          <Route
-            path="website"
-            element={<AdminSectionPlaceholder title="Website" />}
-          />
+          <Route index element={<DashboardPage />} />
+          <Route path="website" element={<WebsiteSettingsPage />} />
           <Route
             path="navigation"
             element={<AdminSectionPlaceholder title="Navigasi" />}
@@ -195,36 +206,43 @@ function AdminRoutes() {
   );
 }
 
-function App() {
+function AppShell() {
   const [isLoaded, setIsLoaded] = useState(false);
   const { content } = useSiteContent();
 
+  const shell = useMemo<SiteShell>(
+    () => ({
+      content,
+      isLoaded,
+      onPreloaderComplete: () => setIsLoaded(true),
+    }),
+    [content, isLoaded],
+  );
+
   return (
-    <BrowserRouter>
+    <SiteShellContext.Provider value={shell}>
       <ScrollToTop />
 
       <SpeedInsights />
 
       <Routes>
         <Route path="/admin/*" element={<AdminRoutes />} />
-        <Route
-          element={
-            <PublicLayout
-              content={content}
-              isLoaded={isLoaded}
-              onPreloaderComplete={() => setIsLoaded(true)}
-            />
-          }
-        >
-          <Route path="/" element={<HomePage content={content} />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
           <Route path="/blog" element={<BlogListPage />} />
           <Route path="/blog/:slug" element={<ArticleDetailPage />} />
           <Route path="/:slug" element={<DynamicPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </SiteShellContext.Provider>
   );
+}
+
+const router = createBrowserRouter([{ path: "*", element: <AppShell /> }]);
+
+function App() {
+  return <RouterProvider router={router} />;
 }
 
 export default App;
