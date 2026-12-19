@@ -21,7 +21,7 @@ Website blog untuk Agrob beserta panel admin (CMS) untuk mengelola seluruh konte
 - **Media** - Neon Object Storage: bucket `media` (public read) dan `uploads`
   (private).
 - **Shared** (`shared/`) - kontrak/tipe yang dipakai frontend dan API.
-- **Deploy frontend** - Cloudflare Pages (static + SPA fallback).
+- **Deploy frontend** - Cloudflare Workers static assets (`wrangler.jsonc`, SPA fallback).
 
 ## Local development
 
@@ -91,15 +91,18 @@ variabel Neon ke `.env.local`.
 
 ```powershell
 neon neon-auth domain add http://localhost:5173
-neon neon-auth domain add https://<project>.pages.dev   # production
+neon neon-auth domain add https://agrob-blog.yandlaawe.workers.dev   # production
 ```
 
-**Frontend (Cloudflare Pages)**
+**Frontend (Cloudflare Workers static assets)**
 
-- Build command: `npm run build`, output: `dist`.
-- Env build: `VITE_API_BASE_URL` (URL function), `VITE_NEON_AUTH_URL`.
-- `public/_redirects` berisi `/* /index.html 200` untuk SPA fallback.
-- Daftarkan origin Pages sebagai trusted domain Neon Auth.
+- Build: `npm run build` (output `dist`) dengan `VITE_API_BASE_URL` (URL function
+  produksi) dan `VITE_NEON_AUTH_URL` di `.env.local` saat build.
+- Deploy: `npx wrangler deploy` (butuh Node 22+ dan login Cloudflare).
+- `wrangler.jsonc` mengarahkan `dist` dan memakai
+  `not_found_handling: single-page-application` untuk routing client-side.
+- Daftarkan origin hasil deploy sebagai trusted domain Neon Auth dan di
+  `ALLOWED_ORIGINS` pada function (`neon deploy --env .env.local`).
 
 ## Catatan free plan & limitasi
 
