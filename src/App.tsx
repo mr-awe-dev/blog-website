@@ -31,6 +31,8 @@ import DashboardPage from "./admin/pages/DashboardPage";
 import LoginPage from "./admin/pages/LoginPage";
 import SetupPage from "./admin/pages/SetupPage";
 import WebsiteSettingsPage from "./admin/pages/WebsiteSettingsPage";
+import NavigationPage from "./admin/pages/NavigationPage";
+import HeroPage from "./admin/pages/HeroPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
@@ -173,11 +175,8 @@ function AdminRoutes() {
         >
           <Route index element={<DashboardPage />} />
           <Route path="website" element={<WebsiteSettingsPage />} />
-          <Route
-            path="navigation"
-            element={<AdminSectionPlaceholder title="Navigasi" />}
-          />
-          <Route path="hero" element={<AdminSectionPlaceholder title="Hero" />} />
+          <Route path="navigation" element={<NavigationPage />} />
+          <Route path="hero" element={<HeroPage />} />
           <Route
             path="articles"
             element={<AdminSectionPlaceholder title="Artikel" />}

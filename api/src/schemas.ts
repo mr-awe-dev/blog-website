@@ -77,7 +77,7 @@ export const navigationItemSchema = z.object({
 });
 
 export const heroSlideSchema = z.object({
-  mediaId: z.uuid(),
+  mediaId: nullableUuid,
   alt: z.string(),
   visible: z.boolean(),
 });
