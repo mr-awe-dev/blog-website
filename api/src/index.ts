@@ -1,12 +1,15 @@
 import { Hono } from "hono";
 import { apiError, ok } from "./lib/http";
 import { corsMiddleware } from "./middleware/cors";
+import { adminAuthRoutes } from "./routes/admin-auth";
 
 const app = new Hono();
 
 app.use("/api/*", corsMiddleware);
 
 app.get("/api/health", () => ok({ ok: true }));
+
+app.route("/api/admin", adminAuthRoutes);
 
 app.notFound((c) => apiError(c, 404, "not_found", "Route not found"));
 

@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetEnvCache } from "./env";
 import app from "./index";
+
+vi.mock("./db/client", () => ({ getDb: vi.fn() }));
 
 beforeEach(() => {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
