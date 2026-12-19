@@ -36,6 +36,17 @@ const notFound = (c: Context) => apiError(c, 404, "not_found", "Article not foun
 
 const slugTaken = (c: Context) => apiError(c, 409, "slug_taken", "Slug already exists");
 
+function toArticleValues(input: z.infer<typeof articleInputSchema>) {
+  return {
+    ...input,
+    publishedAt: input.publishedAt
+      ? new Date(input.publishedAt)
+      : input.status === "published"
+        ? new Date()
+        : null,
+  };
+}
+
 function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; current && depth < 3; depth += 1) {
@@ -73,10 +84,7 @@ adminArticleRoutes.get("/", async (c) => {
 adminArticleRoutes.post("/", async (c) => {
   const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return validationError(c, parsed.error);
-  const values = {
-    ...parsed.data,
-    publishedAt: parsed.data.publishedAt ? new Date(parsed.data.publishedAt) : null,
-  };
+  const values = toArticleValues(parsed.data);
   const [{ value }] = await getDb().select({ value: max(articles.sortOrder) }).from(articles);
   try {
     const [row] = await getDb()
@@ -123,8 +131,7 @@ adminArticleRoutes.put("/:id", async (c) => {
   const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return validationError(c, parsed.error);
   const values = {
-    ...parsed.data,
-    publishedAt: parsed.data.publishedAt ? new Date(parsed.data.publishedAt) : null,
+    ...toArticleValues(parsed.data),
     updatedAt: new Date(),
   };
   try {

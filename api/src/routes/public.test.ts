@@ -77,6 +77,7 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
           publishedAt: new Date("2026-02-01T10:00:00Z"),
           status: "published",
           isTrending: true,
+          sortOrder: 2001,
           visible: true,
         },
         {
@@ -86,6 +87,8 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
           thumbnailMediaId: media.id,
           publishedAt: new Date("2025-01-01T00:00:00Z"),
           status: "published",
+          isTrending: true,
+          sortOrder: 2000,
           visible: true,
         },
         {
@@ -221,6 +224,46 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
 
     it("rejects invalid pagination with 422", async () => {
       const res = await app.request("/api/public/articles?page=0");
+      expect(res.status).toBe(422);
+      const body = (await res.json()) as { error: { code: string } };
+      expect(body.error.code).toBe("validation_error");
+    });
+  });
+
+  describe("GET /api/public/articles?trending=true", () => {
+    type TrendingBody = {
+      data: {
+        items: Array<{ slug: string; isTrending: boolean }>;
+        limit: number;
+      };
+    };
+
+    it("returns only trending articles ordered by sort order", async () => {
+      const res = await app.request("/api/public/articles?trending=true&limit=100");
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as TrendingBody;
+      expect(body.data.items.every((item) => item.isTrending)).toBe(true);
+
+      const slugs = body.data.items.map((item) => item.slug);
+      expect(slugs).toContain(olderPublishedSlug);
+      expect(slugs).toContain(publishedSlug);
+      expect(slugs).not.toContain(nullDateSlug);
+      expect(slugs.indexOf(olderPublishedSlug)).toBeLessThan(
+        slugs.indexOf(publishedSlug),
+      );
+    });
+
+    it("respects the limit", async () => {
+      const res = await app.request("/api/public/articles?trending=true&limit=1");
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as TrendingBody;
+      expect(body.data.limit).toBe(1);
+      expect(body.data.items).toHaveLength(1);
+      expect(body.data.items[0].isTrending).toBe(true);
+    });
+
+    it("rejects an invalid trending value with 422", async () => {
+      const res = await app.request("/api/public/articles?trending=yes");
       expect(res.status).toBe(422);
       const body = (await res.json()) as { error: { code: string } };
       expect(body.error.code).toBe("validation_error");

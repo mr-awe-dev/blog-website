@@ -222,11 +222,19 @@ const publishedArticleFilter = and(
   eq(articles.visible, true),
 );
 
+export interface PublishedArticleOptions {
+  trending?: boolean;
+}
+
 export async function listPublishedArticles(
   db: Db,
   page: number,
   limit: number,
+  options: PublishedArticleOptions = {},
 ): Promise<Paginated<PublicArticleSummary>> {
+  const filter = options.trending
+    ? and(publishedArticleFilter, eq(articles.isTrending, true))
+    : publishedArticleFilter;
   const [rows, totalRows] = await Promise.all([
     db
       .select({
@@ -242,11 +250,18 @@ export async function listPublishedArticles(
         isTrending: articles.isTrending,
       })
       .from(articles)
-      .where(publishedArticleFilter)
-      .orderBy(sql`${articles.publishedAt} desc nulls last`)
+      .where(filter)
+      .orderBy(
+        ...(options.trending
+          ? [
+              asc(articles.sortOrder),
+              sql`${articles.publishedAt} desc nulls last`,
+            ]
+          : [sql`${articles.publishedAt} desc nulls last`]),
+      )
       .limit(limit)
       .offset((page - 1) * limit),
-    db.select({ value: count() }).from(articles).where(publishedArticleFilter),
+    db.select({ value: count() }).from(articles).where(filter),
   ]);
 
   const keys = await mediaKeysById(

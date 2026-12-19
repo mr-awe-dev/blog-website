@@ -14,6 +14,7 @@ import {
 const articlesQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(9),
+  trending: z.enum(["true", "false"]).optional(),
 });
 
 const newsletterBodySchema = z.object({ email: z.email() });
@@ -27,7 +28,11 @@ publicRoutes.get("/articles", async (c) => {
   if (!parsed.success) {
     return apiError(c, 422, "validation_error", "Invalid pagination parameters");
   }
-  return ok(await listPublishedArticles(getDb(), parsed.data.page, parsed.data.limit));
+  return ok(
+    await listPublishedArticles(getDb(), parsed.data.page, parsed.data.limit, {
+      trending: parsed.data.trending === "true",
+    }),
+  );
 });
 
 publicRoutes.get("/articles/:slug", async (c) => {

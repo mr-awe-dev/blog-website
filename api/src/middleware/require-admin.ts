@@ -10,7 +10,7 @@ export type AdminEnv = { Variables: { userId: string } };
 function bearerToken(header: string | undefined): string | null {
   if (!header) return null;
   const [scheme, token] = header.split(" ");
-  if (scheme !== "Bearer" || !token) return null;
+  if (!scheme || scheme.toLowerCase() !== "bearer" || !token) return null;
   return token;
 }
 

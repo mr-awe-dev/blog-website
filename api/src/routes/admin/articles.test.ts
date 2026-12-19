@@ -196,6 +196,26 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
     expect(published.publishedAt).toBe("2026-01-02T03:04:05.000Z");
   });
 
+  it("backfills publishedAt when a published article is created without a date", async () => {
+    const article = await createArticle({ status: "published" });
+    expect(article.status).toBe("published");
+    expect(article.publishedAt).not.toBeNull();
+  });
+
+  it("backfills publishedAt when an article is updated to published without a date", async () => {
+    const article = await createArticle();
+    expect(article.publishedAt).toBeNull();
+
+    const res = await put(
+      `/${article.id}`,
+      articlePayload({ slug: article.slug, status: "published" }),
+    );
+    expect(res.status).toBe(200);
+    const updated = ((await res.json()) as { data: ArticleBody }).data;
+    expect(updated.status).toBe("published");
+    expect(updated.publishedAt).not.toBeNull();
+  });
+
   it("filters the admin list by status", async () => {
     const draft = await createArticle();
     const published = await createArticle();
@@ -278,5 +298,10 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
       body: JSON.stringify(articlePayload()),
     });
     expect(create.status).toBe(401);
+  });
+
+  it("accepts a lowercase bearer scheme", async () => {
+    const res = await get("", { Authorization: "bearer admin-token" });
+    expect(res.status).toBe(200);
   });
 });
