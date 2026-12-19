@@ -39,6 +39,8 @@ import PagesListPage from "./admin/pages/PagesListPage";
 import PageEditorPage from "./admin/pages/PageEditorPage";
 import FaqPage from "./admin/pages/FaqPage";
 import FooterPage from "./admin/pages/FooterPage";
+import MediaPage from "./admin/pages/MediaPage";
+import SettingsPage from "./admin/pages/SettingsPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
@@ -155,17 +157,6 @@ function PublicLayout() {
   );
 }
 
-function AdminSectionPlaceholder({ title }: { title: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-8">
-      <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Modul ini segera tersedia.
-      </p>
-    </div>
-  );
-}
-
 function AdminRoutes() {
   return (
     <ToastProvider>
@@ -191,14 +182,8 @@ function AdminRoutes() {
           <Route path="pages/:id" element={<PageEditorPage />} />
           <Route path="faq" element={<FaqPage />} />
           <Route path="footer" element={<FooterPage />} />
-          <Route
-            path="media"
-            element={<AdminSectionPlaceholder title="Media" />}
-          />
-          <Route
-            path="settings"
-            element={<AdminSectionPlaceholder title="Pengaturan" />}
-          />
+          <Route path="media" element={<MediaPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
