@@ -33,6 +33,10 @@ import SetupPage from "./admin/pages/SetupPage";
 import WebsiteSettingsPage from "./admin/pages/WebsiteSettingsPage";
 import NavigationPage from "./admin/pages/NavigationPage";
 import HeroPage from "./admin/pages/HeroPage";
+import ArticlesListPage from "./admin/pages/ArticlesListPage";
+import ArticleEditorPage from "./admin/pages/ArticleEditorPage";
+import PagesListPage from "./admin/pages/PagesListPage";
+import PageEditorPage from "./admin/pages/PageEditorPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
@@ -177,14 +181,12 @@ function AdminRoutes() {
           <Route path="website" element={<WebsiteSettingsPage />} />
           <Route path="navigation" element={<NavigationPage />} />
           <Route path="hero" element={<HeroPage />} />
-          <Route
-            path="articles"
-            element={<AdminSectionPlaceholder title="Artikel" />}
-          />
-          <Route
-            path="pages"
-            element={<AdminSectionPlaceholder title="Halaman" />}
-          />
+          <Route path="articles" element={<ArticlesListPage />} />
+          <Route path="articles/new" element={<ArticleEditorPage />} />
+          <Route path="articles/:id" element={<ArticleEditorPage />} />
+          <Route path="pages" element={<PagesListPage />} />
+          <Route path="pages/new" element={<PageEditorPage />} />
+          <Route path="pages/:id" element={<PageEditorPage />} />
           <Route path="faq" element={<AdminSectionPlaceholder title="FAQ" />} />
           <Route
             path="footer"
