@@ -12,6 +12,7 @@ export default function SetupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [needsBootstrapRetry, setNeedsBootstrapRetry] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
@@ -30,9 +31,28 @@ export default function SetupPage() {
     };
   }, []);
 
+  async function signInExistingAccount(): Promise<string | null> {
+    const { error: signInError } = await authClient.signIn.email({
+      email,
+      password,
+    });
+    return signInError
+      ? (signInError.message ??
+          "Akun sudah ada, tetapi gagal masuk. Periksa email dan password.")
+      : null;
+  }
+
+  async function promoteToAdmin() {
+    await adminFetch<{ promoted: boolean }>("/api/admin/bootstrap", {
+      method: "POST",
+    });
+    navigate("/admin", { replace: true });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setNeedsBootstrapRetry(false);
     if (password.length < 8) {
       setError("Password minimal 8 karakter.");
       return;
@@ -49,17 +69,40 @@ export default function SetupPage() {
         name,
       });
       if (signUpError) {
-        setError(signUpError.message ?? "Gagal membuat akun. Coba lagi.");
-        return;
+        const signInMessage = await signInExistingAccount();
+        if (signInMessage) {
+          setError(signInMessage);
+          return;
+        }
       }
-      await adminFetch<{ promoted: boolean }>("/api/admin/bootstrap", {
-        method: "POST",
-      });
-      navigate("/admin", { replace: true });
+      await promoteToAdmin();
     } catch (setupError) {
+      setNeedsBootstrapRetry(true);
       setError(
         setupError instanceof Error
           ? setupError.message
+          : "Gagal menyiapkan akun admin. Coba lagi.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRetryBootstrap() {
+    if (isSubmitting) return;
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const signInMessage = await signInExistingAccount();
+      if (signInMessage) {
+        setError(signInMessage);
+        return;
+      }
+      await promoteToAdmin();
+    } catch (retryError) {
+      setError(
+        retryError instanceof Error
+          ? retryError.message
           : "Gagal menyiapkan akun admin. Coba lagi.",
       );
     } finally {
@@ -111,12 +154,22 @@ export default function SetupPage() {
           {status === "required" && (
             <>
               {error && (
-                <p
+                <div
                   role="alert"
                   className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
                 >
-                  {error}
-                </p>
+                  <p>{error}</p>
+                  {needsBootstrapRetry && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRetryBootstrap()}
+                      disabled={isSubmitting}
+                      className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Coba lagi
+                    </button>
+                  )}
+                </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4">

@@ -62,6 +62,8 @@ const FAQSection: React.FC<FAQSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
+  if (!section.visible) return null;
+
   return (
     <section
       ref={sectionRef}

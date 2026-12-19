@@ -38,17 +38,32 @@ const SETTINGS = {
 
 const MEDIA = [{ id: LOGO_ID, publicUrl: "https://cdn.test/logo.png" }];
 
-function mockApi(settings: unknown = SETTINGS, media: unknown = MEDIA) {
-  adminFetchMock.mockImplementation(
-    (path: string, init?: { method?: string; body?: unknown }) => {
-      if (path === "/api/admin/settings/site" && init?.method === "PUT") {
-        return Promise.resolve(JSON.parse(String(init.body)));
-      }
-      if (path === "/api/admin/settings/site") return Promise.resolve(settings);
-      if (path === "/api/admin/media") return Promise.resolve(media);
-      return Promise.reject(new Error(`Unexpected request: ${path}`));
-    },
-  );
+const TRENDING = {
+  heading: "Trending",
+  description: "Deskripsi trending",
+  displayLimit: 6,
+  visible: true,
+};
+
+type Init = { method?: string; body?: unknown };
+
+function mockApi(
+  settings: unknown = SETTINGS,
+  media: unknown = MEDIA,
+  trending: unknown = TRENDING,
+) {
+  adminFetchMock.mockImplementation((path: string, init?: Init) => {
+    if (path === "/api/admin/settings/site" && init?.method === "PUT") {
+      return Promise.resolve(JSON.parse(String(init.body)));
+    }
+    if (path === "/api/admin/settings/site") return Promise.resolve(settings);
+    if (path === "/api/admin/settings/trending" && init?.method === "PUT") {
+      return Promise.resolve(JSON.parse(String(init.body)));
+    }
+    if (path === "/api/admin/settings/trending") return Promise.resolve(trending);
+    if (path === "/api/admin/media") return Promise.resolve(media);
+    return Promise.reject(new Error(`Unexpected request: ${path}`));
+  });
 }
 
 function renderPage() {
@@ -148,6 +163,38 @@ describe("WebsiteSettingsPage", () => {
       ogMediaId: null,
     });
     expect(screen.getByRole("button", { name: "Simpan" })).toBeDisabled();
+  });
+
+  it("saves the trending section with a PUT payload", async () => {
+    mockApi();
+
+    renderPage();
+
+    fireEvent.change(await screen.findByLabelText("Judul Bagian Trending"), {
+      target: { value: "Trending Baru" },
+    });
+    fireEvent.change(screen.getByLabelText("Batas Tampil"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Simpan Bagian Trending" }),
+    );
+
+    expect(
+      await screen.findByText("Pengaturan trending berhasil disimpan."),
+    ).toBeInTheDocument();
+
+    const putCall = adminFetchMock.mock.calls.find(
+      ([path, init]) =>
+        path === "/api/admin/settings/trending" && init?.method === "PUT",
+    );
+    expect(putCall?.[0]).toBe("/api/admin/settings/trending");
+    expect(JSON.parse(String(putCall?.[1].body))).toEqual({
+      heading: "Trending Baru",
+      description: "Deskripsi trending",
+      displayLimit: 4,
+      visible: true,
+    });
   });
 
   it("shows an error state and retries loading", async () => {

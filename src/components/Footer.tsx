@@ -1,9 +1,10 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "motion/react";
 import type { PublicFooter, PublicSocialLink } from "../../shared/types";
 import { defaultSiteContent } from "../content/defaults";
-import { resolveHref } from "../lib/href";
+import { resolveHref, type ResolvedHref } from "../lib/href";
+import { apiSend } from "../lib/api";
 
 interface FooterProps {
   footer?: PublicFooter;
@@ -23,6 +24,23 @@ function renderCopyright(text: string, brandName: string): React.ReactNode {
   );
 }
 
+const FooterLegalLink: React.FC<{ target: ResolvedHref; label: string }> = ({
+  target,
+  label,
+}) => {
+  const className =
+    "text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs hover:text-primary transition-colors";
+  return target.internal ? (
+    <Link to={target.href} className={className}>
+      {label}
+    </Link>
+  ) : (
+    <a href={target.href} className={className}>
+      {label}
+    </a>
+  );
+};
+
 const Footer: React.FC<FooterProps> = ({
   footer = defaultSiteContent.footer,
   brandName = defaultSiteContent.settings.brandName,
@@ -31,6 +49,28 @@ const Footer: React.FC<FooterProps> = ({
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
   const termsTarget = resolveHref(footer.termsUrl);
+  const privacyTarget = resolveHref(footer.privacyUrl);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+
+  async function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = newsletterEmail.trim();
+    if (!email || newsletterStatus === "submitting") return;
+    setNewsletterStatus("submitting");
+    try {
+      await apiSend("/api/public/newsletter", {
+        method: "POST",
+        body: { email },
+      });
+      setNewsletterStatus("success");
+      setNewsletterEmail("");
+    } catch {
+      setNewsletterStatus("error");
+    }
+  }
 
   return (
     <footer
@@ -157,7 +197,10 @@ const Footer: React.FC<FooterProps> = ({
             <h4 className="font-semibold text-slate-900 dark:text-white mb-2 sm:mb-3 text-xs sm:text-base">
               {footer.newsletterHeading}
             </h4>
-            <motion.div className="flex items-center glass border border-slate-200 dark:border-slate-700 rounded-full px-3 sm:px-4 py-2 sm:py-2.5 mb-3 sm:mb-4 shadow-sm">
+            <motion.form
+              onSubmit={handleNewsletterSubmit}
+              className="flex items-center glass border border-slate-200 dark:border-slate-700 rounded-full px-3 sm:px-4 py-2 sm:py-2.5 mb-3 sm:mb-4 shadow-sm"
+            >
               <svg
                 width="12"
                 height="12"
@@ -174,14 +217,19 @@ const Footer: React.FC<FooterProps> = ({
               </svg>
               <input
                 type="email"
+                required
+                value={newsletterEmail}
+                onChange={(event) => setNewsletterEmail(event.target.value)}
                 placeholder={footer.newsletterPlaceholder}
                 className="bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none flex-1 min-w-0"
               />
               <motion.button
+                type="submit"
+                disabled={newsletterStatus === "submitting"}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 aria-label={footer.newsletterButtonLabel}
-                className="w-5 h-5 sm:w-7 sm:h-7 bg-primary rounded-full flex items-center justify-center ml-2 hover:bg-primary-dark transition-colors flex-shrink-0 shadow-md text-white"
+                className="w-5 h-5 sm:w-7 sm:h-7 bg-primary rounded-full flex items-center justify-center ml-2 hover:bg-primary-dark transition-colors flex-shrink-0 shadow-md text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <svg
                   width="8"
@@ -196,7 +244,16 @@ const Footer: React.FC<FooterProps> = ({
                   <path d="M7 17L17 7M17 7H7M17 7V17" />
                 </svg>
               </motion.button>
-            </motion.div>
+            </motion.form>
+            <p
+              aria-live="polite"
+              className="mb-3 sm:mb-4 min-h-4 text-xs text-slate-500 dark:text-slate-400"
+            >
+              {newsletterStatus === "success" &&
+                "Terima kasih! Email Anda sudah terdaftar."}
+              {newsletterStatus === "error" &&
+                "Gagal mendaftar. Periksa email Anda lalu coba lagi."}
+            </p>
             <div className="flex gap-2 sm:gap-3">
               {socialLinks.map((social, idx) => (
                 <motion.a
@@ -228,21 +285,10 @@ const Footer: React.FC<FooterProps> = ({
           <p className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs text-center sm:text-left">
             {renderCopyright(footer.copyrightText, brandName)}
           </p>
-          {termsTarget.internal ? (
-            <Link
-              to={termsTarget.href}
-              className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs hover:text-primary transition-colors"
-            >
-              Terms of Service
-            </Link>
-          ) : (
-            <a
-              href={termsTarget.href}
-              className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs hover:text-primary transition-colors"
-            >
-              Terms of Service
-            </a>
-          )}
+          <div className="flex items-center gap-4">
+            <FooterLegalLink target={termsTarget} label="Terms of Service" />
+            <FooterLegalLink target={privacyTarget} label="Privacy Policy" />
+          </div>
         </div>
       </div>
     </footer>

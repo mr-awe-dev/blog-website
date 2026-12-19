@@ -38,10 +38,16 @@ const twoArticles: TrendingArticle[] = [
   },
 ];
 
-function renderTrending(articles: TrendingArticle[]) {
+function renderTrending(
+  articles: TrendingArticle[],
+  overrides: Partial<typeof section> = {},
+) {
   return render(
     <MemoryRouter>
-      <TrendingArticles section={section} articles={articles} />
+      <TrendingArticles
+        section={{ ...section, ...overrides }}
+        articles={articles}
+      />
     </MemoryRouter>,
   );
 }
@@ -64,6 +70,13 @@ describe("TrendingArticles", () => {
 
     expect(screen.getByText("Judul dari CMS")).toBeInTheDocument();
     expect(screen.queryByText("Learn more")).toBeNull();
+  });
+
+  it("renders nothing when the CMS hides the section", () => {
+    const { container } = renderTrending(twoArticles, { visible: false });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText("Judul dari CMS")).toBeNull();
   });
 
   it("never renders an unsafe href as an active link", () => {

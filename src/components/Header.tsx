@@ -12,6 +12,8 @@ interface HeaderProps {
   contactLabel?: string;
   contactHref?: string;
   brandName?: string;
+  logoUrl?: string | null;
+  visible?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -19,6 +21,8 @@ const Header: React.FC<HeaderProps> = ({
   contactLabel = defaultSiteContent.header.contactLabel,
   contactHref = defaultSiteContent.header.contactHref,
   brandName = defaultSiteContent.settings.brandName,
+  logoUrl = defaultSiteContent.settings.logoUrl,
+  visible = defaultSiteContent.header.visible,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -81,6 +85,8 @@ const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  if (!visible) return null;
+
   return (
     <header className="w-full px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 pb-2">
       <motion.div
@@ -97,18 +103,26 @@ const Header: React.FC<HeaderProps> = ({
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
             <div className="relative w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center">
-              <svg width="100%" height="100%" viewBox="0 0 36 36" fill="none">
-                <path
-                  d="M18 4C10.268 4 4 10.268 4 18s6.268 14 14 14c3.5 0 6.7-1.3 9.1-3.4l-2.8-2.8C22.4 27.5 20.3 28.4 18 28.4c-5.7 0-10.4-4.7-10.4-10.4S12.3 7.6 18 7.6c2.8 0 5.3 1.1 7.2 2.9l2.8-2.8C25.4 5.3 21.9 4 18 4z"
-                  fill="currentColor"
-                  className="text-primary"
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={brandName}
+                  className="h-full w-full object-contain"
                 />
-                <path
-                  d="M18 12c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.7 0 3.2-.7 4.2-1.8V18h-4.2v-2h6.2v6.2c1.3-1.4 2-3.3 2-5.4 0-3.9-3.1-7-7-7h-1.2z"
-                  fill="currentColor"
-                  className="text-primary-dark"
-                />
-              </svg>
+              ) : (
+                <svg width="100%" height="100%" viewBox="0 0 36 36" fill="none">
+                  <path
+                    d="M18 4C10.268 4 4 10.268 4 18s6.268 14 14 14c3.5 0 6.7-1.3 9.1-3.4l-2.8-2.8C22.4 27.5 20.3 28.4 18 28.4c-5.7 0-10.4-4.7-10.4-10.4S12.3 7.6 18 7.6c2.8 0 5.3 1.1 7.2 2.9l2.8-2.8C25.4 5.3 21.9 4 18 4z"
+                    fill="currentColor"
+                    className="text-primary"
+                  />
+                  <path
+                    d="M18 12c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.7 0 3.2-.7 4.2-1.8V18h-4.2v-2h6.2v6.2c1.3-1.4 2-3.3 2-5.4 0-3.9-3.1-7-7-7h-1.2z"
+                    fill="currentColor"
+                    className="text-primary-dark"
+                  />
+                </svg>
+              )}
             </div>
             <span className="text-lg sm:text-2xl font-bold text-primary">
               {brandName}

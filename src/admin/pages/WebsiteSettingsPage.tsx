@@ -28,6 +28,20 @@ interface MediaAsset {
   publicUrl: string;
 }
 
+interface TrendingSettingsDto {
+  heading: string;
+  description: string;
+  displayLimit: number;
+  visible: boolean;
+}
+
+interface TrendingForm {
+  heading: string;
+  description: string;
+  displayLimit: string;
+  visible: boolean;
+}
+
 interface SiteSettingsForm {
   siteName: string;
   brandName: string;
@@ -52,6 +66,13 @@ const EMPTY_FORM: SiteSettingsForm = {
   logo: null,
   favicon: null,
   og: null,
+};
+
+const EMPTY_TRENDING: TrendingForm = {
+  heading: "",
+  description: "",
+  displayLimit: "6",
+  visible: true,
 };
 
 const inputClass =
@@ -93,6 +114,28 @@ function toPayload(form: SiteSettingsForm): SiteSettingsDto {
   };
 }
 
+function toTrendingForm(settings: TrendingSettingsDto | null): TrendingForm {
+  if (!settings) return EMPTY_TRENDING;
+  return {
+    heading: settings.heading,
+    description: settings.description,
+    displayLimit: String(settings.displayLimit),
+    visible: settings.visible,
+  };
+}
+
+function toTrendingPayload(
+  form: TrendingForm,
+  displayLimit: number,
+): TrendingSettingsDto {
+  return {
+    heading: form.heading,
+    description: form.description,
+    displayLimit,
+    visible: form.visible,
+  };
+}
+
 function NavigationBlocker({ when }: { when: boolean }) {
   const blocker = useBlocker(when);
 
@@ -112,13 +155,25 @@ export default function WebsiteSettingsPage() {
   const toast = useToast();
   const [form, setForm] = useState<SiteSettingsForm>(EMPTY_FORM);
   const [baseline, setBaseline] = useState<SiteSettingsForm>(EMPTY_FORM);
+  const [trendingForm, setTrendingForm] =
+    useState<TrendingForm>(EMPTY_TRENDING);
+  const [trendingBaseline, setTrendingBaseline] =
+    useState<TrendingForm>(EMPTY_TRENDING);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingTrending, setIsSavingTrending] = useState(false);
+  const [trendingLimitError, setTrendingLimitError] = useState<string | null>(
+    null,
+  );
   const [attempt, setAttempt] = useState(0);
 
-  const isDirty =
+  const isSiteDirty =
     !isLoading && JSON.stringify(form) !== JSON.stringify(baseline);
+  const isTrendingDirty =
+    !isLoading &&
+    JSON.stringify(trendingForm) !== JSON.stringify(trendingBaseline);
+  const isDirty = isSiteDirty || isTrendingDirty;
 
   const handleBeforeUnload = useCallback(
     (event: BeforeUnloadEvent) => {
@@ -139,8 +194,9 @@ export default function WebsiteSettingsPage() {
     Promise.all([
       adminFetch<SiteSettingsDto | null>("/api/admin/settings/site"),
       adminFetch<MediaAsset[]>("/api/admin/media"),
+      adminFetch<TrendingSettingsDto | null>("/api/admin/settings/trending"),
     ])
-      .then(([settings, media]) => {
+      .then(([settings, media, trending]) => {
         if (!active) return;
         const mediaUrlById = new Map(
           media.map((item) => [item.id, item.publicUrl]),
@@ -148,6 +204,9 @@ export default function WebsiteSettingsPage() {
         const next = toForm(settings, mediaUrlById);
         setForm(next);
         setBaseline(next);
+        const nextTrending = toTrendingForm(trending);
+        setTrendingForm(nextTrending);
+        setTrendingBaseline(nextTrending);
       })
       .catch(() => {
         if (active) {
@@ -167,6 +226,10 @@ export default function WebsiteSettingsPage() {
 
   function update(patch: Partial<SiteSettingsForm>) {
     setForm((current) => ({ ...current, ...patch }));
+  }
+
+  function updateTrending(patch: Partial<TrendingForm>) {
+    setTrendingForm((current) => ({ ...current, ...patch }));
   }
 
   async function handleSave() {
@@ -189,6 +252,34 @@ export default function WebsiteSettingsPage() {
 
   function handleCancel() {
     setForm(baseline);
+  }
+
+  async function handleSaveTrending() {
+    if (isSavingTrending || !isTrendingDirty) return;
+    const displayLimit = Number.parseInt(trendingForm.displayLimit, 10);
+    if (!Number.isFinite(displayLimit) || displayLimit <= 0) {
+      setTrendingLimitError("Batas tampil harus berupa angka positif.");
+      return;
+    }
+    setTrendingLimitError(null);
+    setIsSavingTrending(true);
+    try {
+      await adminFetch<TrendingSettingsDto>("/api/admin/settings/trending", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toTrendingPayload(trendingForm, displayLimit)),
+      });
+      setTrendingBaseline(trendingForm);
+      toast.success("Pengaturan trending berhasil disimpan.");
+    } catch {
+      toast.error("Gagal menyimpan pengaturan trending. Coba lagi.");
+    } finally {
+      setIsSavingTrending(false);
+    }
+  }
+
+  function handleCancelTrending() {
+    setTrendingForm(trendingBaseline);
   }
 
   return (
@@ -227,13 +318,14 @@ export default function WebsiteSettingsPage() {
       )}
 
       {!isLoading && !loadError && (
-        <form
-          className="space-y-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleSave();
-          }}
-        >
+        <div className="space-y-6">
+          <form
+            className="space-y-6"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSave();
+            }}
+          >
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 className="text-base font-semibold text-slate-900">Identitas</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -393,9 +485,98 @@ export default function WebsiteSettingsPage() {
             onSave={handleSave}
             onCancel={handleCancel}
             isSaving={isSaving}
-            isDirty={isDirty}
+            isDirty={isSiteDirty}
           />
-        </form>
+          </form>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-base font-semibold text-slate-900">
+              Bagian Trending
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Judul, deskripsi, dan jumlah artikel yang tampil di bagian
+              trending halaman utama.
+            </p>
+            <div className="mt-4 space-y-4">
+              <FormField
+                label="Judul Bagian Trending"
+                htmlFor="trending-heading"
+              >
+                <input
+                  id="trending-heading"
+                  className={inputClass}
+                  value={trendingForm.heading}
+                  onChange={(event) =>
+                    updateTrending({ heading: event.target.value })
+                  }
+                />
+              </FormField>
+              <FormField
+                label="Deskripsi Bagian Trending"
+                htmlFor="trending-description"
+              >
+                <textarea
+                  id="trending-description"
+                  rows={3}
+                  className={inputClass}
+                  value={trendingForm.description}
+                  onChange={(event) =>
+                    updateTrending({ description: event.target.value })
+                  }
+                />
+              </FormField>
+              <FormField
+                label="Batas Tampil"
+                htmlFor="trending-display-limit"
+                hint="Jumlah maksimum artikel trending yang ditampilkan."
+                error={trendingLimitError}
+              >
+                <input
+                  id="trending-display-limit"
+                  type="number"
+                  min={1}
+                  className={inputClass}
+                  value={trendingForm.displayLimit}
+                  onChange={(event) => {
+                    setTrendingLimitError(null);
+                    updateTrending({ displayLimit: event.target.value });
+                  }}
+                />
+              </FormField>
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  checked={trendingForm.visible}
+                  onChange={(event) =>
+                    updateTrending({ visible: event.target.checked })
+                  }
+                />
+                Tampilkan bagian trending di website
+              </label>
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  onClick={handleCancelTrending}
+                  disabled={!isTrendingDirty || isSavingTrending}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSaveTrending()}
+                  disabled={!isTrendingDirty || isSavingTrending}
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {isSavingTrending
+                    ? "Menyimpan..."
+                    : "Simpan Bagian Trending"}
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );

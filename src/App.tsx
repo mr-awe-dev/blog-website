@@ -43,6 +43,7 @@ import MediaPage from "./admin/pages/MediaPage";
 import SettingsPage from "./admin/pages/SettingsPage";
 import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
+import { useDocumentMeta } from "./lib/use-document-meta";
 import { useSiteContent } from "./lib/use-site-content";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
@@ -54,30 +55,42 @@ const ScrollToTop = () => {
   return null;
 };
 
+function toTrendingArticle(item: PublicArticleSummary): TrendingArticle {
+  return {
+    id: item.id,
+    image: item.imageUrl ?? "",
+    title: item.title,
+    description: item.excerpt,
+    href: `/blog/${item.slug}`,
+  };
+}
+
 function useTrendingArticles(limit: number): TrendingArticle[] | undefined {
   const [articles, setArticles] = useState<TrendingArticle[] | undefined>();
 
   useEffect(() => {
     let active = true;
+    const pageLimit = Math.max(limit, 1);
 
-    apiGet<Paginated<PublicArticleSummary>>(
-      `/api/public/articles?page=1&limit=${Math.max(limit, 1)}`,
-    )
-      .then((page) => {
-        if (!active || !page) return;
-        setArticles(
-          page.items.map((item) => ({
-            id: item.id,
-            image: item.imageUrl ?? "",
-            title: item.title,
-            description: item.excerpt,
-            href: `/blog/${item.slug}`,
-          })),
+    async function load() {
+      try {
+        const trending = await apiGet<Paginated<PublicArticleSummary>>(
+          `/api/public/articles?page=1&limit=${pageLimit}&trending=true`,
         );
-      })
-      .catch(() => {
+        let items = trending?.items ?? [];
+        if (items.length === 0) {
+          const latest = await apiGet<Paginated<PublicArticleSummary>>(
+            `/api/public/articles?page=1&limit=${pageLimit}`,
+          );
+          items = latest?.items ?? [];
+        }
+        if (active) setArticles(items.map(toTrendingArticle));
+      } catch {
         if (active) setArticles(undefined);
-      });
+      }
+    }
+
+    void load();
 
     return () => {
       active = false;
@@ -118,6 +131,21 @@ function HomePage() {
   );
 }
 
+function DefaultDocumentMeta() {
+  const { content } = useSiteShell();
+  useDocumentMeta(
+    {
+      title: content.settings.defaultSeoTitle || content.settings.siteName,
+      description:
+        content.settings.defaultSeoDescription || content.settings.description,
+      ogImage: content.settings.ogImageUrl,
+      faviconUrl: content.settings.faviconUrl,
+    },
+    -1,
+  );
+  return null;
+}
+
 function PublicLayout() {
   const { content, isLoaded, onPreloaderComplete } = useSiteShell();
 
@@ -139,9 +167,12 @@ function PublicLayout() {
               contactLabel={content.header.contactLabel}
               contactHref={content.header.contactHref}
               brandName={content.settings.brandName}
+              logoUrl={content.settings.logoUrl}
+              visible={content.header.visible}
             />
 
             <div className="flex-grow">
+              <DefaultDocumentMeta />
               <Outlet />
             </div>
 

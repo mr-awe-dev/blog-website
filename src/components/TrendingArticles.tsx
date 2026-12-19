@@ -75,6 +75,8 @@ const TrendingArticles: React.FC<TrendingArticlesProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  if (!section.visible) return null;
+
   return (
     <section
       ref={ref}
