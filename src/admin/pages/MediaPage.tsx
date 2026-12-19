@@ -162,6 +162,7 @@ export default function MediaPage() {
       toast.success("Media berhasil dihapus.");
     } catch (error) {
       if (error instanceof ApiRequestError && error.code === "media_in_use") {
+        setPendingDelete(null);
         toast.error("Media masih dipakai konten.");
       } else {
         toast.error("Gagal menghapus media. Coba lagi.");

@@ -3,6 +3,7 @@ const allowedProtocols = new Set(["http:", "https:", "mailto:", "tel:"]);
 export function isSafeHref(href: string | null | undefined): href is string {
   if (!href) return false;
   if (href.startsWith("//")) return false;
+  if (href.startsWith("/\\")) return false;
   if (href.startsWith("/")) return true;
   try {
     return allowedProtocols.has(new URL(href).protocol);
@@ -12,7 +13,7 @@ export function isSafeHref(href: string | null | undefined): href is string {
 }
 
 export function isInternalHref(href: string): boolean {
-  return href.startsWith("/") && !href.startsWith("//");
+  return /^\/(?![/\\])/.test(href);
 }
 
 export interface ResolvedHref {
