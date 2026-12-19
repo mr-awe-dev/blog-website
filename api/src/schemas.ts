@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { isSafeHref } from "./lib/href";
 
 const nullableUuid = z.uuid().nullable();
+const safeHref = z.string().refine(isSafeHref);
 
 export const siteSettingsSchema = z.object({
   siteName: z.string(),
@@ -56,3 +58,47 @@ export const footerSettingsSchema = z.object({
   termsUrl: z.string(),
   privacyUrl: z.string(),
 });
+
+export const socialLinkSchema = z.object({
+  platform: z.string().min(1),
+  url: safeHref,
+  visible: z.boolean(),
+});
+
+export const navigationItemSchema = z.object({
+  label: z.string().min(1),
+  href: safeHref,
+  isExternal: z.boolean(),
+  visible: z.boolean(),
+});
+
+export const heroSlideSchema = z.object({
+  mediaId: z.uuid(),
+  alt: z.string(),
+  visible: z.boolean(),
+});
+
+export const faqSchema = z.object({
+  question: z.string().min(1),
+  answer: z.string().min(1),
+  mediaId: nullableUuid,
+  enabled: z.boolean(),
+  defaultOpen: z.boolean(),
+});
+
+export const footerColumnSchema = z.object({
+  title: z.string().min(1),
+});
+
+export const footerLinkSchema = z.object({
+  columnId: z.uuid(),
+  label: z.string().min(1),
+  href: safeHref,
+  visible: z.boolean(),
+});
+
+export const visibleStatusSchema = z.object({ visible: z.boolean() });
+
+export const enabledStatusSchema = z.object({ enabled: z.boolean() });
+
+export const reorderSchema = z.object({ ids: z.array(z.uuid()) });
