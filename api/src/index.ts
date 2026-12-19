@@ -4,6 +4,7 @@ import { corsMiddleware } from "./middleware/cors";
 import { adminAuthRoutes } from "./routes/admin-auth";
 import { adminArticleRoutes } from "./routes/admin/articles";
 import { adminCollectionRoutes } from "./routes/admin/collections";
+import { adminMediaRoutes } from "./routes/admin/media";
 import { adminPageRoutes } from "./routes/admin/pages";
 import { adminSettingsRoutes } from "./routes/admin/settings";
 import { publicRoutes } from "./routes/public";
@@ -16,6 +17,7 @@ app.get("/api/health", () => ok({ ok: true }));
 
 app.route("/api/admin", adminAuthRoutes);
 app.route("/api/admin", adminCollectionRoutes);
+app.route("/api/admin/media", adminMediaRoutes);
 app.route("/api/admin/articles", adminArticleRoutes);
 app.route("/api/admin/pages", adminPageRoutes);
 app.route("/api/admin/settings", adminSettingsRoutes);
