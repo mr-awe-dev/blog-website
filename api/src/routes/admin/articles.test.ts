@@ -30,6 +30,7 @@ type ArticleBody = {
   publishedAt: string | null;
   sortOrder: number;
   isTrending: boolean;
+  thumbnailMediaId: string | null;
   updatedAt: string;
 };
 
@@ -145,6 +146,15 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
       id: article.id,
       slug: article.slug,
     });
+  });
+
+  it("creates an article without a thumbnail", async () => {
+    const article = await createArticle({ thumbnailMediaId: null });
+    expect(article.thumbnailMediaId).toBeNull();
+
+    const res = await get(`/${article.id}`);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { data: ArticleBody }).data.thumbnailMediaId).toBeNull();
   });
 
   it("rejects a duplicate slug with 409", async () => {

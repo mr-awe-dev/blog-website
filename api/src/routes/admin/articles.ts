@@ -73,12 +73,8 @@ adminArticleRoutes.get("/", async (c) => {
 adminArticleRoutes.post("/", async (c) => {
   const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return validationError(c, parsed.error);
-  if (!parsed.data.thumbnailMediaId) {
-    return apiError(c, 422, "validation_error", "Invalid fields: thumbnailMediaId");
-  }
   const values = {
     ...parsed.data,
-    thumbnailMediaId: parsed.data.thumbnailMediaId,
     publishedAt: parsed.data.publishedAt ? new Date(parsed.data.publishedAt) : null,
   };
   const [{ value }] = await getDb().select({ value: max(articles.sortOrder) }).from(articles);
@@ -126,12 +122,8 @@ adminArticleRoutes.put("/:id", async (c) => {
   if (!id) return notFound(c);
   const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return validationError(c, parsed.error);
-  if (!parsed.data.thumbnailMediaId) {
-    return apiError(c, 422, "validation_error", "Invalid fields: thumbnailMediaId");
-  }
   const values = {
     ...parsed.data,
-    thumbnailMediaId: parsed.data.thumbnailMediaId,
     publishedAt: parsed.data.publishedAt ? new Date(parsed.data.publishedAt) : null,
     updatedAt: new Date(),
   };
