@@ -1,21 +1,54 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import ImageWithFallback from "./ImageWithFallback";
+import { resolveHref } from "../lib/href";
 
 interface ArticleCardProps {
   image: string;
   title: string;
   description: string;
+  href?: string;
 }
+
+const MotionLink = motion.create(Link);
+
+const linkClassName =
+  "text-xs sm:text-sm text-primary font-semibold flex items-center gap-1.5 group/link";
 
 const ArticleCard: React.FC<ArticleCardProps> = ({
   image,
   title,
   description,
+  href,
 }) => {
+  const target = resolveHref(href);
+
+  const learnMore = (
+    <>
+      Learn more
+      <motion.span
+        className="w-5 h-5 sm:w-6 sm:h-6 bg-primary/10 rounded-full flex items-center justify-center group-hover/link:bg-primary transition-colors duration-300"
+        whileHover={{ rotate: 45 }}
+      >
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="white"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M7 17L17 7M17 7H7M17 7V17" />
+        </svg>
+      </motion.span>
+    </>
+  );
+
   return (
     <motion.div
-      // GLASSMORPHISM UPGRADE: Dibikin terpisah antara gambar dan konten
       className="flex flex-col gap-3 sm:gap-4 group cursor-pointer relative"
       whileHover={{ y: -8 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -25,10 +58,9 @@ const ArticleCard: React.FC<ArticleCardProps> = ({
         <ImageWithFallback
           src={image}
           alt={title}
-          // Hapus group-hover:scale-110 dari sini, kita handle via prop zoomOnHover
           className="w-full h-56 sm:h-64"
           style={{ objectFit: "cover" }}
-          zoomOnHover={true} // <-- Aktifkan animasi zoom via Motion
+          zoomOnHover={true}
           fallbackIcon={
             <svg
               width="48"
@@ -57,30 +89,23 @@ const ArticleCard: React.FC<ArticleCardProps> = ({
           {description}
         </p>
 
-        <motion.a
-          href="#"
-          className="text-xs sm:text-sm text-primary font-semibold flex items-center gap-1.5 group/link"
-          whileHover={{ x: 4 }}
-        >
-          Learn more
-          <motion.span
-            className="w-5 h-5 sm:w-6 sm:h-6 bg-primary/10 rounded-full flex items-center justify-center group-hover/link:bg-primary transition-colors duration-300"
-            whileHover={{ rotate: 45 }}
+        {target.internal ? (
+          <MotionLink
+            to={target.href}
+            className={linkClassName}
+            whileHover={{ x: 4 }}
           >
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7 17L17 7M17 7H7M17 7V17" />
-            </svg>
-          </motion.span>
-        </motion.a>
+            {learnMore}
+          </MotionLink>
+        ) : (
+          <motion.a
+            href={target.href}
+            className={linkClassName}
+            whileHover={{ x: 4 }}
+          >
+            {learnMore}
+          </motion.a>
+        )}
       </div>
     </motion.div>
   );

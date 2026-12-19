@@ -1,51 +1,119 @@
-# React + TypeScript + Vite
+# AgroB Blog & CMS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website blog untuk Agrob beserta panel admin (CMS) untuk mengelola seluruh kontennya.
 
-Currently, two official plugins are available:
+## Arsitektur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Frontend** (`src/`) - SPA React 18 + Vite + React Router + Tailwind CSS.
+  - Publik: `/` (home dari CMS), `/blog`, `/blog/:slug`, halaman dinamis `/:slug`, 404.
+  - Admin: `/admin` (setup, login, dashboard, website settings, navigation, hero,
+    articles, pages, faq, footer, media, settings).
+- **API** (`api/src/`) - Hono yang dideploy sebagai Neon Function `agrobcms`
+  (entry: `api/src/index.ts`).
+  - Publik: `/api/public/*`, health: `/api/health`.
+  - Admin: `/api/admin/*` - butuh bearer token Neon Auth dan user harus terdaftar
+    di tabel `admin_users`.
+  - Media: upload/hapus file ke Neon Object Storage.
+- **Database** - PostgreSQL di Neon + Drizzle ORM. Schema: `api/src/db/schema.ts`,
+  migrasi SQL: `api/drizzle/`.
+- **Auth** - Neon Auth (better-auth). Admin pertama dibuat lewat `/admin/setup`
+  (bootstrap sekali; setelah itu halaman setup terkunci).
+- **Media** - Neon Object Storage: bucket `media` (public read) dan `uploads`
+  (private).
+- **Shared** (`shared/`) - kontrak/tipe yang dipakai frontend dan API.
+- **Deploy frontend** - Cloudflare Workers static assets (`wrangler.jsonc`, SPA fallback).
 
-## Expanding the ESLint configuration
+## Local development
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+Prasyarat: Node.js, Neon CLI yang sudah login, dan project Neon ter-link.
 
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```powershell
+neon env pull          # isi .env.local dari branch yang di-pin (.neon)
+neon dev --env .env.local   # jalankan API (semua function di neon.ts) di lokal
+npm run dev            # Vite dev server di http://localhost:5173
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Alternatif: tanpa `neon dev`, arahkan `VITE_API_BASE_URL` ke URL function yang
+sudah dideploy, lalu cukup `npm run dev`.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Environment variables
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+Contoh lengkap ada di `.env.example`. Copy ke `.env.local` (jangan di-commit).
+
+| Variable | Keterangan |
+| --- | --- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Koneksi Postgres (pooled / langsung). Diisi `neon env pull`. |
+| `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` | Neon Auth (diisi otomatis). |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Object Storage S3-compatible (diisi otomatis). |
+| `ALLOWED_ORIGINS` | Origin frontend yang diizinkan CORS, pisahkan dengan koma. |
+| `MEDIA_BUCKET` | Bucket default untuk media (`media`). |
+| `VITE_API_BASE_URL` | Base URL API untuk frontend (build-time). |
+| `VITE_NEON_AUTH_URL` | URL Neon Auth untuk frontend (build-time). |
+| `TEST_DATABASE_URL` | Hanya untuk test integrasi (pakai `DATABASE_URL_UNPOOLED`). |
+
+Variabel `VITE_*` di-bake saat build - set ulang untuk setiap environment.
+
+## Migrasi & seed
+
+```powershell
+npm run db:generate   # buat migrasi dari perubahan schema
+npm run db:migrate    # terapkan migrasi (DATABASE_URL_UNPOOLED)
+npm run db:seed       # isi data awal (aman dijalankan ulang)
 ```
-# blog-website
+
+## Test
+
+```powershell
+npm run lint
+npm run typecheck
+npm run test      # butuh TEST_DATABASE_URL untuk test integrasi
+npm run build
+```
+
+Test integrasi di-skip bila `TEST_DATABASE_URL` kosong. Suite dijalankan serial
+(`fileParallelism: false`) karena test integrasi berbagi satu database.
+
+## Deploy
+
+**API (Neon Function)**
+
+```powershell
+neon checkout dev        # atau production
+neon deploy --env .env.local
+neon functions get agrobcms   # catat invocation URL
+```
+
+`neon deploy` menerapkan `neon.ts` (function `agrobcms`, bucket media) dan menarik
+variabel Neon ke `.env.local`.
+
+**Auth domain** - daftarkan setiap origin frontend agar login tidak kena
+"invalid domain":
+
+```powershell
+neon neon-auth domain add http://localhost:5173
+neon neon-auth domain add https://agrob-blog.yandlaawe.workers.dev   # production
+```
+
+**Frontend (Cloudflare Workers static assets)**
+
+- Build: `npm run build` (output `dist`) dengan `VITE_API_BASE_URL` (URL function
+  produksi) dan `VITE_NEON_AUTH_URL` di `.env.local` saat build.
+- Deploy: `npx wrangler deploy` (butuh Node 22+ dan login Cloudflare).
+- `wrangler.jsonc` mengarahkan `dist` dan memakai
+  `not_found_handling: single-page-application` untuk routing client-side.
+- Daftarkan origin hasil deploy sebagai trusted domain Neon Auth dan di
+  `ALLOWED_ORIGINS` pada function (`neon deploy --env .env.local`).
+
+## Catatan free plan & limitasi
+
+- Compute Neon auto-suspend saat idle sehingga request pertama bisa lambat
+  (cold start).
+- Function berjalan di satu region (`ap-southeast-1`) dengan batas CPU, durasi,
+  dan ukuran bundle dari paket free.
+- Tidak ada rate limiting di API.
+- SPA tanpa SSR: HTML pertama hanya shell aplikasi; SEO bergantung pada metadata
+  statis dan render di client, halaman dinamis tidak di-prerender.
+- Akses admin hanya untuk user yang terdaftar di `admin_users`; bootstrap admin
+  hanya bisa dilakukan sekali.
+- Media disimpan apa adanya di Object Storage - tidak ada transformasi/resize
+  gambar.

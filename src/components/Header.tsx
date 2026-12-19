@@ -1,13 +1,33 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import type { PublicNavItem } from "../../shared/types";
+import { defaultSiteContent } from "../content/defaults";
+import { resolveHref } from "../lib/href";
 
 type Theme = "light" | "dark" | "system";
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  navItems?: PublicNavItem[];
+  contactLabel?: string;
+  contactHref?: string;
+  brandName?: string;
+  logoUrl?: string | null;
+  visible?: boolean;
+}
+
+const Header: React.FC<HeaderProps> = ({
+  navItems = defaultSiteContent.header.navItems,
+  contactLabel = defaultSiteContent.header.contactLabel,
+  contactHref = defaultSiteContent.header.contactHref,
+  brandName = defaultSiteContent.settings.brandName,
+  logoUrl = defaultSiteContent.settings.logoUrl,
+  visible = defaultSiteContent.header.visible,
+}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Theme state
   const [theme, setTheme] = useState<Theme>(
@@ -55,12 +75,17 @@ const Header: React.FC = () => {
     setIsMenuOpen(false);
   }, [location.pathname]);
 
-  const navItems = [
-    { name: "Home", path: "/" },
-    { name: "About", path: "/about" },
-    { name: "Service", path: "/service" },
-    { name: "Blog", path: "/blog" },
-  ];
+  const handleContactClick = () => {
+    const target = resolveHref(contactHref);
+    if (target.href === "#") return;
+    if (target.internal) {
+      navigate(target.href);
+    } else {
+      window.location.href = target.href;
+    }
+  };
+
+  if (!visible) return null;
 
   return (
     <header className="w-full px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 pb-2">
@@ -78,21 +103,29 @@ const Header: React.FC = () => {
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
             <div className="relative w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center">
-              <svg width="100%" height="100%" viewBox="0 0 36 36" fill="none">
-                <path
-                  d="M18 4C10.268 4 4 10.268 4 18s6.268 14 14 14c3.5 0 6.7-1.3 9.1-3.4l-2.8-2.8C22.4 27.5 20.3 28.4 18 28.4c-5.7 0-10.4-4.7-10.4-10.4S12.3 7.6 18 7.6c2.8 0 5.3 1.1 7.2 2.9l2.8-2.8C25.4 5.3 21.9 4 18 4z"
-                  fill="currentColor"
-                  className="text-primary"
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={brandName}
+                  className="h-full w-full object-contain"
                 />
-                <path
-                  d="M18 12c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.7 0 3.2-.7 4.2-1.8V18h-4.2v-2h6.2v6.2c1.3-1.4 2-3.3 2-5.4 0-3.9-3.1-7-7-7h-1.2z"
-                  fill="currentColor"
-                  className="text-primary-dark"
-                />
-              </svg>
+              ) : (
+                <svg width="100%" height="100%" viewBox="0 0 36 36" fill="none">
+                  <path
+                    d="M18 4C10.268 4 4 10.268 4 18s6.268 14 14 14c3.5 0 6.7-1.3 9.1-3.4l-2.8-2.8C22.4 27.5 20.3 28.4 18 28.4c-5.7 0-10.4-4.7-10.4-10.4S12.3 7.6 18 7.6c2.8 0 5.3 1.1 7.2 2.9l2.8-2.8C25.4 5.3 21.9 4 18 4z"
+                    fill="currentColor"
+                    className="text-primary"
+                  />
+                  <path
+                    d="M18 12c-3.3 0-6 2.7-6 6s2.7 6 6 6c1.7 0 3.2-.7 4.2-1.8V18h-4.2v-2h6.2v6.2c1.3-1.4 2-3.3 2-5.4 0-3.9-3.1-7-7-7h-1.2z"
+                    fill="currentColor"
+                    className="text-primary-dark"
+                  />
+                </svg>
+              )}
             </div>
             <span className="text-lg sm:text-2xl font-bold text-primary">
-              Agrob
+              {brandName}
             </span>
           </motion.div>
         </Link>
@@ -100,10 +133,33 @@ const Header: React.FC = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6 lg:gap-8">
           {navItems.map((item, idx) => {
-            const isActive = location.pathname === item.path;
+            const target = resolveHref(item.href);
+            const isActive =
+              target.internal && location.pathname === target.href;
+            const linkClassName = `text-xs sm:text-sm font-medium transition-colors relative py-1 ${
+              isActive
+                ? "text-primary"
+                : "text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary"
+            }`;
+            const label = (
+              <>
+                {item.label}
+                {isActive && (
+                  <motion.div
+                    layoutId="activeNav"
+                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                    transition={{
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 30,
+                    }}
+                  />
+                )}
+              </>
+            );
             return (
               <motion.div
-                key={item.name}
+                key={item.id}
                 initial={{ opacity: 0, y: -10 }}
                 animate={isLoaded ? { opacity: 1, y: 0 } : {}}
                 transition={{
@@ -112,27 +168,15 @@ const Header: React.FC = () => {
                   ease: [0.25, 0.1, 0.25, 1],
                 }}
               >
-                <Link
-                  to={item.path}
-                  className={`text-xs sm:text-sm font-medium transition-colors relative py-1 ${
-                    isActive
-                      ? "text-primary"
-                      : "text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary"
-                  }`}
-                >
-                  {item.name}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeNav"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
-                      transition={{
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 30,
-                      }}
-                    />
-                  )}
-                </Link>
+                {target.internal ? (
+                  <Link to={target.href} className={linkClassName}>
+                    {label}
+                  </Link>
+                ) : (
+                  <a href={target.href} className={linkClassName}>
+                    {label}
+                  </a>
+                )}
               </motion.div>
             );
           })}
@@ -151,9 +195,10 @@ const Header: React.FC = () => {
             }}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
+            onClick={handleContactClick}
             className="group glass-subtle text-primary px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium items-center gap-2 hover:bg-primary hover:text-white transition-all duration-300 shadow-md flex"
           >
-            Contact
+            {contactLabel}
             <motion.span
               animate={{ rotate: [0, 15, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
@@ -311,19 +356,26 @@ const Header: React.FC = () => {
           >
             <nav className="flex flex-col gap-3">
               {navItems.map((item) => {
-                const isActive = location.pathname === item.path;
-                return (
+                const target = resolveHref(item.href);
+                const isActive =
+                  target.internal && location.pathname === target.href;
+                const linkClassName = `text-sm font-medium py-2 px-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-primary/10 dark:bg-primary/20 text-primary"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50"
+                }`;
+                return target.internal ? (
                   <Link
-                    key={item.name}
-                    to={item.path}
-                    className={`text-sm font-medium py-2 px-3 rounded-lg transition-colors ${
-                      isActive
-                        ? "bg-primary/10 dark:bg-primary/20 text-primary"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50"
-                    }`}
+                    key={item.id}
+                    to={target.href}
+                    className={linkClassName}
                   >
-                    {item.name}
+                    {item.label}
                   </Link>
+                ) : (
+                  <a key={item.id} href={target.href} className={linkClassName}>
+                    {item.label}
+                  </a>
                 );
               })}
 
@@ -331,9 +383,10 @@ const Header: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2 }}
+                onClick={handleContactClick}
                 className="group bg-primary text-white px-5 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mt-2 hover:bg-primary/90 transition-colors shadow-md"
               >
-                Contact
+                {contactLabel}
                 <motion.span
                   animate={{ rotate: [0, 15, 0] }}
                   transition={{

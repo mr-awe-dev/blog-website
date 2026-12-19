@@ -1,0 +1,11 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    fileParallelism: false,
+    setupFiles: ["src/test/setup.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "api/**/*.test.ts"],
+    environmentMatchGlobs: [["src/**/*.test.tsx", "jsdom"]],
+  },
+});

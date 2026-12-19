@@ -1,9 +1,76 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { motion, useInView } from "motion/react";
+import type { PublicFooter, PublicSocialLink } from "../../shared/types";
+import { defaultSiteContent } from "../content/defaults";
+import { resolveHref, type ResolvedHref } from "../lib/href";
+import { apiSend } from "../lib/api";
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  footer?: PublicFooter;
+  brandName?: string;
+  socialLinks?: PublicSocialLink[];
+}
+
+function renderCopyright(text: string, brandName: string): React.ReactNode {
+  const index = brandName ? text.indexOf(brandName) : -1;
+  if (index === -1) return text;
+  return (
+    <>
+      {text.slice(0, index)}
+      <span className="text-primary">{brandName}</span>
+      {text.slice(index + brandName.length)}
+    </>
+  );
+}
+
+const FooterLegalLink: React.FC<{ target: ResolvedHref; label: string }> = ({
+  target,
+  label,
+}) => {
+  const className =
+    "text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs hover:text-primary transition-colors";
+  return target.internal ? (
+    <Link to={target.href} className={className}>
+      {label}
+    </Link>
+  ) : (
+    <a href={target.href} className={className}>
+      {label}
+    </a>
+  );
+};
+
+const Footer: React.FC<FooterProps> = ({
+  footer = defaultSiteContent.footer,
+  brandName = defaultSiteContent.settings.brandName,
+  socialLinks = defaultSiteContent.footer.socialLinks,
+}) => {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const termsTarget = resolveHref(footer.termsUrl);
+  const privacyTarget = resolveHref(footer.privacyUrl);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+
+  async function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = newsletterEmail.trim();
+    if (!email || newsletterStatus === "submitting") return;
+    setNewsletterStatus("submitting");
+    try {
+      await apiSend("/api/public/newsletter", {
+        method: "POST",
+        body: { email },
+      });
+      setNewsletterStatus("success");
+      setNewsletterEmail("");
+    } catch {
+      setNewsletterStatus("error");
+    }
+  }
 
   return (
     <footer
@@ -43,11 +110,11 @@ const Footer: React.FC = () => {
                 </svg>
               </motion.div>
               <span className="text-base sm:text-xl font-bold text-primary">
-                Agrob
+                {brandName}
               </span>
             </div>
             <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mb-3 sm:mb-4">
-              Your one-stop solution to all needs!
+              {footer.brandDescription}
             </p>
             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
               <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/5 rounded-full flex items-center justify-center flex-shrink-0 border border-white/10">
@@ -65,77 +132,56 @@ const Footer: React.FC = () => {
                   <path d="M22 7l-10 7L2 7" />
                 </svg>
               </div>
-              hello@agrob.com
+              {footer.contactEmail}
             </div>
           </motion.div>
 
           {/* Company & Support */}
           <div className="sm:col-span-1 lg:col-span-2 grid grid-cols-2 gap-6 sm:gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{
-                duration: 0.6,
-                delay: 0.1,
-                ease: [0.25, 0.1, 0.25, 1],
-              }}
-            >
-              <h4 className="font-semibold text-slate-900 dark:text-white mb-2 sm:mb-3 text-xs sm:text-base">
-                Company
-              </h4>
-              <ul className="space-y-1.5 sm:space-y-2">
-                {["Service", "About", "Blog", "Terms", "Cookie policy"].map(
-                  (item) => (
-                    <motion.li
-                      key={item}
-                      whileHover={{ x: 4 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 20,
-                      }}
-                    >
-                      <a
-                        href="#"
-                        className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm hover:text-primary transition-colors block"
+            {footer.columns.map((column, columnIndex) => (
+              <motion.div
+                key={column.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.1 + columnIndex * 0.05,
+                  ease: [0.25, 0.1, 0.25, 1],
+                }}
+              >
+                <h4 className="font-semibold text-slate-900 dark:text-white mb-2 sm:mb-3 text-xs sm:text-base">
+                  {column.title}
+                </h4>
+                <ul className="space-y-1.5 sm:space-y-2">
+                  {column.links.map((link) => {
+                    const target = resolveHref(link.href);
+                    const linkClassName =
+                      "text-slate-500 dark:text-slate-400 text-xs sm:text-sm hover:text-primary transition-colors block";
+                    return (
+                      <motion.li
+                        key={link.id}
+                        whileHover={{ x: 4 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 20,
+                        }}
                       >
-                        {item}
-                      </a>
-                    </motion.li>
-                  ),
-                )}
-              </ul>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{
-                duration: 0.6,
-                delay: 0.15,
-                ease: [0.25, 0.1, 0.25, 1],
-              }}
-            >
-              <h4 className="font-semibold text-slate-900 dark:text-white mb-2 sm:mb-3 text-xs sm:text-base">
-                Support
-              </h4>
-              <ul className="space-y-1.5 sm:space-y-2">
-                {["How it works", "Pricing", "Help centre"].map((item) => (
-                  <motion.li
-                    key={item}
-                    whileHover={{ x: 4 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  >
-                    <a
-                      href="#"
-                      className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm hover:text-primary transition-colors block"
-                    >
-                      {item}
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
+                        {target.internal ? (
+                          <Link to={target.href} className={linkClassName}>
+                            {link.label}
+                          </Link>
+                        ) : (
+                          <a href={target.href} className={linkClassName}>
+                            {link.label}
+                          </a>
+                        )}
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </motion.div>
+            ))}
           </div>
 
           {/* Newsletter */}
@@ -149,9 +195,10 @@ const Footer: React.FC = () => {
             }}
           >
             <h4 className="font-semibold text-slate-900 dark:text-white mb-2 sm:mb-3 text-xs sm:text-base">
-              Newsletter
+              {footer.newsletterHeading}
             </h4>
-            <motion.div
+            <motion.form
+              onSubmit={handleNewsletterSubmit}
               className="flex items-center glass border border-slate-200 dark:border-slate-700 rounded-full px-3 sm:px-4 py-2 sm:py-2.5 mb-3 sm:mb-4 shadow-sm"
             >
               <svg
@@ -170,13 +217,19 @@ const Footer: React.FC = () => {
               </svg>
               <input
                 type="email"
-                placeholder="Enter your email here"
+                required
+                value={newsletterEmail}
+                onChange={(event) => setNewsletterEmail(event.target.value)}
+                placeholder={footer.newsletterPlaceholder}
                 className="bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none flex-1 min-w-0"
               />
               <motion.button
+                type="submit"
+                disabled={newsletterStatus === "submitting"}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
-                className="w-5 h-5 sm:w-7 sm:h-7 bg-primary rounded-full flex items-center justify-center ml-2 hover:bg-primary-dark transition-colors flex-shrink-0 shadow-md text-white"
+                aria-label={footer.newsletterButtonLabel}
+                className="w-5 h-5 sm:w-7 sm:h-7 bg-primary rounded-full flex items-center justify-center ml-2 hover:bg-primary-dark transition-colors flex-shrink-0 shadow-md text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <svg
                   width="8"
@@ -191,29 +244,36 @@ const Footer: React.FC = () => {
                   <path d="M7 17L17 7M17 7H7M17 7V17" />
                 </svg>
               </motion.button>
-            </motion.div>
+            </motion.form>
+            <p
+              aria-live="polite"
+              className="mb-3 sm:mb-4 min-h-4 text-xs text-slate-500 dark:text-slate-400"
+            >
+              {newsletterStatus === "success" &&
+                "Terima kasih! Email Anda sudah terdaftar."}
+              {newsletterStatus === "error" &&
+                "Gagal mendaftar. Periksa email Anda lalu coba lagi."}
+            </p>
             <div className="flex gap-2 sm:gap-3">
-              {["discord", "facebook", "instagram", "linkedin"].map(
-                (social, idx) => (
-                  <motion.a
-                    key={social}
-                    href="#"
-                    initial={{ opacity: 0, scale: 0.5 }}
-                    animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{
-                      delay: 0.3 + idx * 0.08,
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 20,
-                    }}
-                    whileHover={{ scale: 1.15, y: -2 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="w-6 h-6 sm:w-8 sm:h-8 border border-slate-300 dark:border-slate-600 rounded-full flex items-center justify-center hover:border-primary hover:text-primary transition-colors flex-shrink-0 text-slate-400 dark:text-slate-500"
-                  >
-                    <SocialIcon name={social} />
-                  </motion.a>
-                ),
-              )}
+              {socialLinks.map((social, idx) => (
+                <motion.a
+                  key={social.id}
+                  href={resolveHref(social.url).href}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{
+                    delay: 0.3 + idx * 0.08,
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 20,
+                  }}
+                  whileHover={{ scale: 1.15, y: -2 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="w-6 h-6 sm:w-8 sm:h-8 border border-slate-300 dark:border-slate-600 rounded-full flex items-center justify-center hover:border-primary hover:text-primary transition-colors flex-shrink-0 text-slate-400 dark:text-slate-500"
+                >
+                  <SocialIcon name={social.platform} />
+                </motion.a>
+              ))}
             </div>
           </motion.div>
         </div>
@@ -223,15 +283,12 @@ const Footer: React.FC = () => {
       <div className="border-t border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs text-center sm:text-left">
-            ©2027, <span className="text-primary">Agrob</span> | All right
-            reserved.
+            {renderCopyright(footer.copyrightText, brandName)}
           </p>
-          <a
-            href="#"
-            className="text-slate-500 dark:text-slate-400 text-[10px] sm:text-xs hover:text-primary transition-colors"
-          >
-            Terms of Service
-          </a>
+          <div className="flex items-center gap-4">
+            <FooterLegalLink target={termsTarget} label="Terms of Service" />
+            <FooterLegalLink target={privacyTarget} label="Privacy Policy" />
+          </div>
         </div>
       </div>
     </footer>

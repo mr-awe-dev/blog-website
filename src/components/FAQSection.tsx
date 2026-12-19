@@ -2,27 +2,22 @@ import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { PublicFaq, PublicFaqItem } from "../../shared/types";
+import { defaultSiteContent } from "../content/defaults";
 import AccordionItem from "./AccordionItem";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FAQSection: React.FC = () => {
-  const sectionRef = useRef<HTMLDivElement>(null);
+interface FAQSectionProps {
+  section?: PublicFaq;
+  items?: PublicFaqItem[];
+}
 
-  const faqData = [
-    {
-      title: "Suppliers Mapping",
-      content:
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages and more recently with desktop publishing. software like Aldus PageMaker including versions of Lorem Ipsum.",
-      image:
-        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&h=250&fit=crop",
-      defaultOpen: true,
-    },
-    { title: "Risk Assessment?" },
-    { title: "Who is companies be impacted by eudr?" },
-    { title: "Can small companies there for non-penalties?" },
-    { title: "Who is companies be impacted by eudr?" },
-  ];
+const FAQSection: React.FC<FAQSectionProps> = ({
+  section = defaultSiteContent.faq,
+  items = defaultSiteContent.faq.items,
+}) => {
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -67,6 +62,8 @@ const FAQSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  if (!section.visible) return null;
+
   return (
     <section
       ref={sectionRef}
@@ -75,29 +72,36 @@ const FAQSection: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 mb-8 lg:mb-12 faq-heading">
         <div className="lg:col-span-3">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white leading-tight">
-            Have a question?
-            <br />
-            We are here to answer.
+            {section.heading.split("\n").map((line, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <br />}
+                {line}
+              </React.Fragment>
+            ))}
           </h2>
         </div>
         <div className="lg:col-span-2 flex items-start faq-description">
           <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
-            We share common trends and strategies for improving your rental
-            making sure in high demand of service unique.
+            {section.description}
           </p>
         </div>
       </div>
 
       <div className="w-full accordion-container space-y-4">
-        {faqData.map((item, index) => (
+        {items.map((item) => (
           <motion.div
-            key={index}
+            key={item.id}
             className="accordion-item"
             whileHover={{ y: -4 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
           >
             <div className="glass rounded-2xl overflow-hidden group-hover:glass-strong transition-all duration-300 shadow-sm">
-              <AccordionItem {...item} />
+              <AccordionItem
+                title={item.question}
+                content={item.answer}
+                image={item.imageUrl}
+                defaultOpen={item.defaultOpen}
+              />
             </div>
           </motion.div>
         ))}
