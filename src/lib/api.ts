@@ -41,7 +41,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw await errorFromResponse(response);
   }
-  const payload = (await response.json()) as { data: T };
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  const body = await response.text();
+  if (!body) {
+    return undefined as T;
+  }
+  const payload = JSON.parse(body) as { data: T };
   return payload.data;
 }
 

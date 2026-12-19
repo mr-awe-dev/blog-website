@@ -77,6 +77,35 @@ describe("apiSend", () => {
       "application/json",
     );
   });
+
+  it("resolves to undefined for a 204 empty-body response", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await expect(
+      apiSend("/api/admin/articles/article-1", { method: "DELETE" }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("resolves to undefined for an empty 200 body", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 200 }));
+
+    await expect(apiGet("/api/public/site")).resolves.toBeUndefined();
+  });
+});
+
+describe("error handling", () => {
+  it("falls back to the status text when the error body is not JSON", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("oops", {
+        status: 500,
+        statusText: "Internal Server Error",
+      }),
+    );
+
+    await expect(apiGet("/api/public/site")).rejects.toThrow(
+      "Internal Server Error",
+    );
+  });
 });
 
 describe("getAuthToken", () => {
