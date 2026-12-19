@@ -12,7 +12,7 @@ export class AdminUnauthorizedError extends Error {
   }
 }
 
-class ApiRequestError extends Error {
+export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
 

@@ -14,7 +14,9 @@ import FAQSection from "./components/FAQSection";
 import Footer from "./components/Footer";
 import Preloader from "./components/Preloader";
 import NotFound from "./pages/NotFound";
-import ComingSoon from "./pages/ComingSoon";
+import BlogListPage from "./pages/BlogListPage";
+import ArticleDetailPage from "./pages/ArticleDetailPage";
+import DynamicPage from "./pages/DynamicPage";
 import { apiGet } from "./lib/api";
 import { useSiteContent } from "./lib/use-site-content";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -106,18 +108,9 @@ function App() {
               <div className="flex-grow">
                 <Routes>
                   <Route path="/" element={<HomePage content={content} />} />
-                  <Route
-                    path="/about"
-                    element={<ComingSoon pageName="About Us" />}
-                  />
-                  <Route
-                    path="/service"
-                    element={<ComingSoon pageName="Our Services" />}
-                  />
-                  <Route
-                    path="/blog"
-                    element={<ComingSoon pageName="Blog" />}
-                  />
+                  <Route path="/blog" element={<BlogListPage />} />
+                  <Route path="/blog/:slug" element={<ArticleDetailPage />} />
+                  <Route path="/:slug" element={<DynamicPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </div>
