@@ -45,7 +45,6 @@ import { ToastProvider } from "./admin/components/Toast";
 import { apiGet } from "./lib/api";
 import { useDocumentMeta } from "./lib/use-document-meta";
 import { useSiteContent } from "./lib/use-site-content";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -238,8 +237,6 @@ function AppShell() {
   return (
     <SiteShellContext.Provider value={shell}>
       <ScrollToTop />
-
-      <SpeedInsights />
 
       <Routes>
         <Route path="/admin/*" element={<AdminRoutes />} />
