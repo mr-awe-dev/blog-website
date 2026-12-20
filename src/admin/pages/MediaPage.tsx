@@ -181,8 +181,8 @@ export default function MediaPage() {
           <label
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
               isUploading
-                ? "cursor-not-allowed bg-emerald-600 opacity-40"
-                : "cursor-pointer bg-emerald-600 hover:bg-emerald-700"
+                ? "cursor-not-allowed bg-brand opacity-40"
+                : "cursor-pointer bg-brand hover:bg-brand-strong"
             }`}
           >
             {isUploading ? "Mengunggah..." : "Unggah media"}
@@ -211,8 +211,8 @@ export default function MediaPage() {
             onClick={() => setFilter(option.value)}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
               filter === option.value
-                ? "bg-emerald-600 text-white"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-brand text-white"
+                : "border border-line bg-surface text-ink-secondary hover:bg-surface-muted"
             }`}
           >
             {option.label}
@@ -223,9 +223,9 @@ export default function MediaPage() {
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-sm text-ink-secondary"
         >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Memuat media...
         </div>
       )}
@@ -233,13 +233,13 @@ export default function MediaPage() {
       {!isLoading && loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-6"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6"
         >
-          <p className="text-sm text-red-700">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
           <button
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Coba lagi
           </button>
@@ -252,7 +252,7 @@ export default function MediaPage() {
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {items.length === 0 && (
-            <li className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 sm:col-span-2 lg:col-span-3">
+            <li className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-ink-secondary sm:col-span-2 lg:col-span-3">
               {filter === "unused"
                 ? "Tidak ada media tak terpakai."
                 : "Belum ada media. Unggah gambar pertama Anda."}
@@ -265,7 +265,7 @@ export default function MediaPage() {
             return (
               <li
                 key={item.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface"
               >
                 <img
                   src={item.publicUrl}
@@ -276,17 +276,17 @@ export default function MediaPage() {
                   <div className="flex items-start justify-between gap-2">
                     <p
                       title={fileName}
-                      className="min-w-0 truncate text-xs font-medium text-slate-700"
+                      className="min-w-0 truncate text-xs font-medium text-ink"
                     >
                       {fileName}
                     </p>
                     {used && (
-                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                      <span className="shrink-0 rounded-full bg-accent-orange-soft px-2 py-0.5 text-xs font-medium text-accent-orange">
                         Dipakai
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-secondary">
                     {formatSize(item.sizeBytes)}
                     {item.width && item.height
                       ? ` · ${item.width}x${item.height}`
@@ -296,7 +296,7 @@ export default function MediaPage() {
                   <div>
                     <label
                       htmlFor={`media-alt-${item.id}`}
-                      className="mb-1 block text-xs font-medium text-slate-600"
+                      className="mb-1 block text-xs font-medium text-ink-secondary"
                     >
                       Alt
                     </label>
@@ -304,7 +304,7 @@ export default function MediaPage() {
                       <input
                         id={`media-alt-${item.id}`}
                         aria-label={`Alt ${fileName}`}
-                        className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        className="w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft"
                         value={draft}
                         onChange={(event) =>
                           setAltDrafts((current) => ({
@@ -320,7 +320,7 @@ export default function MediaPage() {
                           savingAltId !== null || draft === item.alt
                         }
                         onClick={() => void handleSaveAlt(item)}
-                        className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {savingAltId === item.id ? "..." : "Simpan"}
                       </button>
@@ -336,7 +336,7 @@ export default function MediaPage() {
                       title={used ? "Masih dipakai konten" : "Hapus media"}
                       disabled={used}
                       onClick={() => setPendingDelete(item)}
-                      className="rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-transparent"
+                      className="rounded-lg border border-danger-line px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:hover:bg-transparent"
                     >
                       Hapus
                     </button>

@@ -36,7 +36,7 @@ interface Paginated<T> {
 const PAGE_LIMIT = 20;
 
 const inputClass =
-  "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
+  "rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft";
 
 const jsonHeaders = { "Content-Type": "application/json" };
 
@@ -153,7 +153,7 @@ export default function ArticlesListPage() {
           <button
             type="button"
             onClick={() => navigate("/admin/articles/new")}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Artikel Baru
           </button>
@@ -161,7 +161,7 @@ export default function ArticlesListPage() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label htmlFor="article-status-filter" className="text-sm text-slate-600">
+        <label htmlFor="article-status-filter" className="text-sm text-ink-secondary">
           Filter status
         </label>
         <select
@@ -182,9 +182,9 @@ export default function ArticlesListPage() {
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-sm text-ink-secondary"
         >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Memuat artikel...
         </div>
       )}
@@ -192,13 +192,13 @@ export default function ArticlesListPage() {
       {!isLoading && loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-6"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6"
         >
-          <p className="text-sm text-red-700">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
           <button
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Coba lagi
           </button>
@@ -207,49 +207,49 @@ export default function ArticlesListPage() {
 
       {!isLoading && !loadError && (
         <>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50">
+              <table className="min-w-full divide-y divide-line text-sm">
+                <thead className="bg-page">
                   <tr>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-left font-medium text-slate-500"
+                      className="px-4 py-3 text-left font-medium text-ink-secondary"
                     >
                       Judul
                     </th>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-left font-medium text-slate-500"
+                      className="px-4 py-3 text-left font-medium text-ink-secondary"
                     >
                       Status
                     </th>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-left font-medium text-slate-500"
+                      className="px-4 py-3 text-left font-medium text-ink-secondary"
                     >
                       Tanggal
                     </th>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-left font-medium text-slate-500"
+                      className="px-4 py-3 text-left font-medium text-ink-secondary"
                     >
                       Trending
                     </th>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-right font-medium text-slate-500"
+                      className="px-4 py-3 text-right font-medium text-ink-secondary"
                     >
                       Aksi
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {items.length === 0 && (
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-4 py-8 text-center text-slate-500"
+                        className="px-4 py-8 text-center text-ink-secondary"
                       >
                         Belum ada artikel.
                       </td>
@@ -258,10 +258,10 @@ export default function ArticlesListPage() {
                   {items.map((article) => (
                     <tr key={article.id}>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-ink">
                           {article.title}
                         </p>
-                        <p className="text-xs text-slate-500">/{article.slug}</p>
+                        <p className="text-xs text-ink-secondary">/{article.slug}</p>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge
@@ -269,7 +269,7 @@ export default function ArticlesListPage() {
                           visible={article.visible}
                         />
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-ink-secondary">
                         {formatDate(article.publishedAt)}
                       </td>
                       <td className="px-4 py-3">
@@ -278,7 +278,7 @@ export default function ArticlesListPage() {
                             Trending
                           </span>
                         ) : (
-                          <span className="text-slate-400">-</span>
+                          <span className="text-ink-muted">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -292,7 +292,7 @@ export default function ArticlesListPage() {
                                 ? `Batalkan terbit ${article.title}`
                                 : `Terbitkan ${article.title}`
                             }
-                            className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {article.status === "published"
                               ? "Jadikan draft"
@@ -304,7 +304,7 @@ export default function ArticlesListPage() {
                               navigate(`/admin/articles/${article.id}`)
                             }
                             aria-label={`Edit ${article.title}`}
-                            className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                            className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
                           >
                             Edit
                           </button>
@@ -312,7 +312,7 @@ export default function ArticlesListPage() {
                             type="button"
                             onClick={() => setPendingDelete(article)}
                             aria-label={`Hapus ${article.title}`}
-                            className="rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                            className="rounded-lg border border-danger-line px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
                           >
                             Hapus
                           </button>
@@ -329,7 +329,7 @@ export default function ArticlesListPage() {
             aria-label="Paginasi artikel"
             className="mt-4 flex flex-wrap items-center justify-between gap-3"
           >
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-secondary">
               Halaman {page} dari {totalPages} - {total} artikel
             </p>
             <div className="flex gap-2">
@@ -337,7 +337,7 @@ export default function ArticlesListPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Sebelumnya
               </button>
@@ -345,7 +345,7 @@ export default function ArticlesListPage() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Berikutnya
               </button>

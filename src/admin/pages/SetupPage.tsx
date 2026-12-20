@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Leaf } from "lucide-react";
 import { authClient } from "../../lib/auth-client";
 import { adminFetch, apiGet } from "../../lib/api";
 
@@ -118,38 +119,42 @@ export default function SetupPage() {
   if (status === "not-required") return <Navigate to="/admin/login" replace />;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-page p-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_100%_0%,var(--color-brand-wash),transparent_70%)]"
+      />
+      <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-lg font-bold text-white">
-            A
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white">
+            <Leaf className="h-6 w-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-2xl font-semibold text-slate-900">
+          <h1 className="mt-4 text-[28px] font-semibold leading-tight tracking-tight text-ink">
             Siapkan Admin AgroB
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-secondary">
             Buat akun admin pertama untuk mulai mengelola konten.
           </p>
         </div>
 
-        <div className="glass rounded-2xl p-6 sm:p-8">
+        <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
           {status === "loading" && (
-            <div className="flex items-center justify-center gap-3 py-10 text-sm text-slate-500">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+            <div className="flex items-center justify-center gap-3 py-10 text-sm text-ink-secondary">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
               Memeriksa status setup...
             </div>
           )}
 
           {status === "error" && (
             <div className="py-6 text-center">
-              <p className="text-sm text-red-600">
+              <p className="text-sm text-danger">
                 Gagal memeriksa status setup. Periksa koneksi Anda lalu coba
                 lagi.
               </p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+                className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
               >
                 Coba lagi
               </button>
@@ -161,7 +166,7 @@ export default function SetupPage() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                  className="mb-4 rounded-lg border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
                 >
                   <p>{error}</p>
                   {needsBootstrapRetry && (
@@ -181,7 +186,7 @@ export default function SetupPage() {
                 <div>
                   <label
                     htmlFor="setup-name"
-                    className="mb-1 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-sm font-medium text-ink"
                   >
                     Nama
                   </label>
@@ -191,7 +196,7 @@ export default function SetupPage() {
                     required
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft"
                     placeholder="Nama lengkap"
                   />
                 </div>
@@ -199,7 +204,7 @@ export default function SetupPage() {
                 <div>
                   <label
                     htmlFor="setup-email"
-                    className="mb-1 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-sm font-medium text-ink"
                   >
                     Email
                   </label>
@@ -210,7 +215,7 @@ export default function SetupPage() {
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft"
                     placeholder="nama@email.com"
                   />
                 </div>
@@ -218,7 +223,7 @@ export default function SetupPage() {
                 <div>
                   <label
                     htmlFor="setup-password"
-                    className="mb-1 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-sm font-medium text-ink"
                   >
                     Password
                   </label>
@@ -229,7 +234,7 @@ export default function SetupPage() {
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft"
                     placeholder="Minimal 8 karakter"
                   />
                 </div>
@@ -237,7 +242,7 @@ export default function SetupPage() {
                 <div>
                   <label
                     htmlFor="setup-confirm-password"
-                    className="mb-1 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-sm font-medium text-ink"
                   >
                     Konfirmasi Password
                   </label>
@@ -248,7 +253,7 @@ export default function SetupPage() {
                     required
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft"
                     placeholder="Ulangi password"
                   />
                 </div>
@@ -256,7 +261,7 @@ export default function SetupPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? "Menyiapkan..." : "Buat Akun Admin"}
                 </button>
@@ -265,11 +270,11 @@ export default function SetupPage() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-ink-secondary">
           Sudah punya akun?{" "}
           <Link
             to="/admin/login"
-            className="font-medium text-emerald-600 hover:text-emerald-700"
+            className="font-medium text-brand-ink hover:text-brand-ink"
           >
             Masuk
           </Link>

@@ -21,16 +21,16 @@ export default function MarkdownEditor({
   const tabClass = (active: boolean) =>
     `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
       active
-        ? "bg-emerald-600 text-white"
-        : "text-slate-600 hover:bg-slate-100"
+        ? "bg-brand text-white"
+        : "text-ink-secondary hover:bg-surface-muted"
     }`;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200">
+    <div className="overflow-hidden rounded-xl border border-line">
       <div
         role="toolbar"
         aria-label="Mode editor markdown"
-        className="flex items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1.5"
+        className="flex items-center gap-1 border-b border-line bg-page px-2 py-1.5"
       >
         <button
           type="button"
@@ -57,18 +57,18 @@ export default function MarkdownEditor({
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full resize-y bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500/30"
+          className="w-full resize-y bg-surface px-3 py-2 font-mono text-sm text-ink outline-none focus:ring-2 focus:ring-inset focus:ring-brand"
         />
       ) : (
         <div
           role="region"
           aria-label="Pratinjau markdown"
-          className="min-h-[200px] px-4 py-3 text-sm text-slate-700 [&_a]:text-emerald-600 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-slate-200 [&_blockquote]:pl-3 [&_blockquote]:text-slate-500 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_p]:my-2 [&_ul]:list-disc"
+          className="min-h-[200px] px-4 py-3 text-sm text-ink [&_a]:text-brand-ink [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-3 [&_blockquote]:text-ink-secondary [&_code]:rounded [&_code]:bg-surface-muted [&_code]:px-1 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_p]:my-2 [&_ul]:list-disc"
         >
           {value.trim() ? (
             <ReactMarkdown>{value}</ReactMarkdown>
           ) : (
-            <p className="text-slate-400">Belum ada konten untuk dipratinjau.</p>
+            <p className="text-ink-muted">Belum ada konten untuk dipratinjau.</p>
           )}
         </div>
       )}

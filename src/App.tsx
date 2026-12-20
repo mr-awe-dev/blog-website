@@ -42,6 +42,7 @@ import FooterPage from "./admin/pages/FooterPage";
 import MediaPage from "./admin/pages/MediaPage";
 import SettingsPage from "./admin/pages/SettingsPage";
 import { ToastProvider } from "./admin/components/Toast";
+import { ThemeProvider } from "./admin/theme/ThemeProvider";
 import { apiGet } from "./lib/api";
 import { useDocumentMeta } from "./lib/use-document-meta";
 import { useSiteContent } from "./lib/use-site-content";
@@ -189,10 +190,11 @@ function PublicLayout() {
 
 function AdminRoutes() {
   return (
-    <ToastProvider>
-      <Routes>
-        <Route path="login" element={<LoginPage />} />
-        <Route path="setup" element={<SetupPage />} />
+    <ThemeProvider>
+      <ToastProvider>
+        <Routes>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="setup" element={<SetupPage />} />
         <Route
           element={
             <AdminGuard>
@@ -217,7 +219,8 @@ function AdminRoutes() {
         </Route>
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
-    </ToastProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }
 

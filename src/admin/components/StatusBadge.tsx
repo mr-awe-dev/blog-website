@@ -6,15 +6,15 @@ interface StatusBadgeProps {
 const BADGES = {
   draft: {
     label: "Draft",
-    className: "border-amber-200 bg-amber-50 text-amber-700",
+    className: "border-accent-orange-line bg-accent-orange-soft text-ink",
   },
   published: {
     label: "Terbit",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    className: "border-brand-line bg-brand-soft text-brand-ink",
   },
   hidden: {
     label: "Tersembunyi",
-    className: "border-slate-200 bg-slate-100 text-slate-600",
+    className: "border-line bg-surface-muted text-ink-secondary",
   },
 } as const;
 

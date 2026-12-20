@@ -72,10 +72,10 @@ const EMPTY_SEO: SeoForm = { title: "", description: "", og: null };
 const EMPTY_DRAFT: SocialDraft = { platform: "", url: "", visible: true };
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
+  "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft";
 
 const checkboxClass =
-  "h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500";
+  "h-4 w-4 rounded border-line text-brand-ink focus:ring-brand";
 
 const jsonHeaders = { "Content-Type": "application/json" };
 
@@ -339,9 +339,9 @@ export default function SettingsPage() {
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-sm text-ink-secondary"
         >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Memuat pengaturan...
         </div>
       )}
@@ -349,13 +349,13 @@ export default function SettingsPage() {
       {!isLoading && loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-6"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6"
         >
-          <p className="text-sm text-red-700">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
           <button
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Coba lagi
           </button>
@@ -370,11 +370,11 @@ export default function SettingsPage() {
               void handleSaveSeo();
             }}
           >
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="text-base font-semibold text-slate-900">
+            <section className="rounded-2xl border border-line bg-surface p-6">
+              <h2 className="text-base font-semibold text-ink">
                 SEO Default
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-ink-secondary">
                 Meta default untuk halaman yang tidak memiliki SEO sendiri.
               </p>
               <div className="mt-4 space-y-4">
@@ -429,13 +429,13 @@ export default function SettingsPage() {
             </section>
           </form>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <section className="rounded-2xl border border-line bg-surface p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-ink">
                   Tautan Sosial
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-ink-secondary">
                   Tautan media sosial yang tampil di footer website.
                 </p>
               </div>
@@ -443,7 +443,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={openCreateLink}
                 disabled={editor !== null}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Tambah tautan
               </button>
@@ -451,13 +451,13 @@ export default function SettingsPage() {
 
             {editor && (
               <form
-                className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4"
+                className="mt-4 rounded-xl border border-brand-line bg-brand-wash p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void handleSubmitLink();
                 }}
               >
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-ink">
                   {editor.id ? "Edit tautan" : "Tautan baru"}
                 </h3>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -486,7 +486,7 @@ export default function SettingsPage() {
                     />
                   </FormField>
                 </div>
-                <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+                <label className="mt-3 flex items-center gap-2 text-sm text-ink">
                   <input
                     type="checkbox"
                     className={checkboxClass}
@@ -498,7 +498,7 @@ export default function SettingsPage() {
                   Tampilkan di footer
                 </label>
                 {editorError && (
-                  <p role="alert" className="mt-3 text-sm text-red-600">
+                  <p role="alert" className="mt-3 text-sm text-danger">
                     {editorError}
                   </p>
                 )}
@@ -506,14 +506,14 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setEditor(null)}
-                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                    className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingLink}
-                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isSavingLink ? "Menyimpan..." : "Simpan tautan"}
                   </button>
@@ -523,10 +523,10 @@ export default function SettingsPage() {
 
             <ul
               aria-label="Daftar tautan sosial"
-              className="mt-4 divide-y divide-slate-100"
+              className="mt-4 divide-y divide-line"
             >
               {links.length === 0 && (
-                <li className="py-6 text-center text-sm text-slate-500">
+                <li className="py-6 text-center text-sm text-ink-secondary">
                   Belum ada tautan sosial.
                 </li>
               )}
@@ -541,14 +541,14 @@ export default function SettingsPage() {
                     onMove={(toIndex) => void handleMove(index, toIndex)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">
+                    <p className="truncate text-sm font-medium text-ink">
                       {link.platform}
                     </p>
-                    <p className="truncate text-xs text-slate-500">{link.url}</p>
+                    <p className="truncate text-xs text-ink-secondary">{link.url}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {!link.visible && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                      <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-secondary">
                         Tersembunyi
                       </span>
                     )}
@@ -557,7 +557,7 @@ export default function SettingsPage() {
                       onClick={() => openEditLink(link)}
                       disabled={editor !== null}
                       aria-label={`Edit ${link.platform}`}
-                      className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Edit
                     </button>
@@ -565,7 +565,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => setPendingDelete(link)}
                       aria-label={`Hapus ${link.platform}`}
-                      className="rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                      className="rounded-lg border border-danger-line px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
                     >
                       Hapus
                     </button>

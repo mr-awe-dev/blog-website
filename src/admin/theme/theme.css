@@ -1,0 +1,143 @@
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-brand: #07966f;
+  --color-brand-strong: #07845f;
+  --color-brand-soft: #def6ed;
+  --color-brand-wash: #f0faf6;
+  --color-brand-line: #c8ecdf;
+
+  --color-page: #f4f7fb;
+  --color-sidebar: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+
+  --color-text: #101b2e;
+  --color-text-secondary: #52627d;
+  --color-text-muted: #5f6d82;
+
+  --color-brand-ink: #056e4f;
+
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
+
+  --color-border: #e5eaf1;
+  --color-shadow: 0 5px 18px rgba(22, 39, 66, 0.06);
+
+  --color-success: #0b9b68;
+  --color-violet: #7041ed;
+  --color-orange: #f28a16;
+  --color-blue: #2585ed;
+  --color-teal: #079b91;
+
+  --color-violet-soft: #efe9fe;
+  --color-violet-wash: #f7f3fe;
+  --color-violet-line: #ddd0fc;
+  --color-orange-soft: #fef0e0;
+  --color-orange-wash: #fef8ef;
+  --color-orange-line: #fbe3c4;
+  --color-blue-soft: #e6f0fe;
+  --color-blue-wash: #f2f7fe;
+  --color-blue-line: #cfe1fb;
+  --color-teal-soft: #e0f6f4;
+  --color-teal-wash: #eefaf8;
+  --color-teal-line: #c8ebe6;
+  --color-neutral-soft: #eef2f7;
+  --color-neutral-wash: #f6f9fc;
+  --color-neutral-line: #e3eaf2;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-brand: #20c997;
+  --color-brand-strong: #35d6a5;
+  --color-brand-soft: rgba(32, 201, 151, 0.14);
+  --color-brand-wash: rgba(32, 201, 151, 0.06);
+  --color-brand-line: rgba(32, 201, 151, 0.28);
+
+  --color-page: #11171d;
+  --color-sidebar: #151d24;
+  --color-surface: #1b252e;
+  --color-surface-muted: #202c36;
+
+  --color-text: #edf4f7;
+  --color-text-secondary: #b1c0ca;
+  --color-text-muted: #82939f;
+
+  --color-brand-ink: #35d6a5;
+
+  --color-danger: #f87171;
+  --color-danger-strong: #fca5a5;
+  --color-danger-soft: rgba(248, 113, 113, 0.12);
+  --color-danger-line: rgba(248, 113, 113, 0.3);
+
+  --color-border: #2b3944;
+  --color-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+
+  --color-success: #35d6a5;
+  --color-violet: #a78bfa;
+  --color-orange: #ffb454;
+  --color-blue: #65aaff;
+  --color-teal: #43d5c8;
+
+  --color-violet-soft: rgba(167, 139, 250, 0.14);
+  --color-violet-wash: rgba(167, 139, 250, 0.06);
+  --color-violet-line: rgba(167, 139, 250, 0.28);
+  --color-orange-soft: rgba(255, 180, 84, 0.14);
+  --color-orange-wash: rgba(255, 180, 84, 0.06);
+  --color-orange-line: rgba(255, 180, 84, 0.28);
+  --color-blue-soft: rgba(101, 170, 255, 0.14);
+  --color-blue-wash: rgba(101, 170, 255, 0.06);
+  --color-blue-line: rgba(101, 170, 255, 0.28);
+  --color-teal-soft: rgba(67, 213, 200, 0.14);
+  --color-teal-wash: rgba(67, 213, 200, 0.06);
+  --color-teal-line: rgba(67, 213, 200, 0.28);
+  --color-neutral-soft: #232f3a;
+  --color-neutral-wash: #1e2933;
+  --color-neutral-line: #2f3d49;
+}
+
+/* Layar login memakai identitas editorial gelap sendiri, terlepas dari tema admin. */
+.login-shell {
+  color-scheme: dark;
+
+  --color-brand: #10b981;
+  --color-brand-strong: #059669;
+  --color-brand-soft: rgba(16, 185, 129, 0.12);
+  --color-brand-wash: rgba(16, 185, 129, 0.05);
+  --color-brand-line: rgba(16, 185, 129, 0.3);
+  --color-brand-ink: #34d399;
+
+  --color-page: #0b1418;
+  --color-sidebar: #101c22;
+  --color-surface: #14232c;
+  --color-surface-muted: #111d25;
+
+  --color-text: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #7c8b9d;
+
+  --color-border: #293b45;
+  --color-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+
+  --color-danger: #f87171;
+  --color-danger-strong: #fca5a5;
+  --color-danger-soft: rgba(248, 113, 113, 0.12);
+  --color-danger-line: rgba(248, 113, 113, 0.3);
+  --color-orange: #ffb454;
+  --color-orange-soft: rgba(255, 180, 84, 0.14);
+  --color-orange-line: rgba(255, 180, 84, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] *,
+  [data-theme] *::before,
+  [data-theme] *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

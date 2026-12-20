@@ -82,8 +82,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${
               toast.type === "success"
-                ? "border-emerald-200 bg-white text-emerald-700"
-                : "border-red-200 bg-white text-red-600"
+                ? "border-brand-line bg-surface text-brand-ink"
+                : "border-danger-line bg-surface text-danger"
             }`}
           >
             <span>{toast.message}</span>
@@ -91,7 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Tutup notifikasi"
-              className="text-slate-400 transition-colors hover:text-slate-600"
+              className="text-ink-muted transition-colors hover:text-ink-secondary"
             >
               ×
             </button>

@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  Link,
+  MemoryRouter,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import AdminGuard from "./AdminGuard";
 
 const { useSessionMock, signOutMock, adminFetchMock } = vi.hoisted(() => ({
@@ -112,5 +119,44 @@ describe("AdminGuard", () => {
 
     expect(screen.queryByText("Halaman login")).not.toBeInTheDocument();
     expect(screen.getByText(/memuat/i)).toBeInTheDocument();
+  });
+
+  it("checks admin access once, not on every navigation", async () => {
+    useSessionMock.mockReturnValue({
+      data: { session: { id: "s1" }, user: { email: "admin@example.com" } },
+      isPending: false,
+    });
+    adminFetchMock.mockResolvedValue({ userId: "user-1" });
+
+    render(
+      <MemoryRouter initialEntries={["/admin/articles"]}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <AdminGuard>
+                <Outlet />
+              </AdminGuard>
+            }
+          >
+            <Route
+              path="articles"
+              element={
+                <p>
+                  artikel <Link to="/admin/faq">ke faq</Link>
+                </p>
+              }
+            />
+            <Route path="faq" element={<p>faq</p>} />
+          </Route>
+          <Route path="/admin/login" element={<LoginStub />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/artikel/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "ke faq" }));
+    expect(await screen.findByText("faq")).toBeInTheDocument();
+    expect(adminFetchMock).toHaveBeenCalledTimes(1);
   });
 });

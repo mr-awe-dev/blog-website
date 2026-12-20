@@ -20,12 +20,12 @@ export default function FormField({
       <label
         id={`${htmlFor}-label`}
         htmlFor={htmlFor}
-        className="mb-1 block text-sm font-medium text-slate-700"
+        className="mb-1 block text-sm font-medium text-ink"
       >
         {label}
       </label>
       {hint && (
-        <p id={`${htmlFor}-hint`} className="mb-1 text-xs text-slate-500">
+        <p id={`${htmlFor}-hint`} className="mb-1 text-xs text-ink-secondary">
           {hint}
         </p>
       )}
@@ -34,7 +34,7 @@ export default function FormField({
         <p
           id={`${htmlFor}-error`}
           role="alert"
-          className="mt-1 text-sm text-red-600"
+          className="mt-1 text-sm text-danger"
         >
           {error}
         </p>

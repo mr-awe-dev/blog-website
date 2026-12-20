@@ -99,4 +99,21 @@ describe("LoginPage", () => {
       screen.getByText("Sesi berakhir, silakan masuk lagi"),
     ).toBeInTheDocument();
   });
+
+  it("toggles password visibility", () => {
+    renderPage();
+
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /tampilkan password/i }),
+    );
+    expect(input).toHaveAttribute("type", "text");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /sembunyikan password/i }),
+    );
+    expect(input).toHaveAttribute("type", "password");
+  });
 });

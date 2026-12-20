@@ -5,7 +5,7 @@ interface ReorderButtonsProps {
 }
 
 const buttonClass =
-  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40";
+  "flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function ReorderButtons({
   index,

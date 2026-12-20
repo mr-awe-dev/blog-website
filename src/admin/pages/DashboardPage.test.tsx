@@ -84,4 +84,36 @@ describe("DashboardPage", () => {
       screen.getByRole("link", { name: /pengaturan website/i }),
     ).toHaveAttribute("href", "/admin/website");
   });
+
+  it("shows no fabricated month-over-month percentages", async () => {
+    adminFetchMock.mockResolvedValue(STATS);
+
+    renderPage();
+
+    await screen.findByText("Artikel");
+    expect(screen.queryByText(/dari bulan lalu/)).not.toBeInTheDocument();
+  });
+
+  it("links Lihat Semua to the website hub", async () => {
+    adminFetchMock.mockResolvedValue(STATS);
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("link", { name: /lihat semua/i }),
+    ).toHaveAttribute("href", "/admin/website");
+  });
+
+  it("shows the page heading and subtitle", () => {
+    adminFetchMock.mockResolvedValue(STATS);
+
+    renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: /dashboard/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/ringkasan konten dan aktivitas website anda/i),
+    ).toBeInTheDocument();
+  });
 });

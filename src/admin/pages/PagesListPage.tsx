@@ -113,7 +113,7 @@ export default function PagesListPage() {
           <button
             type="button"
             onClick={() => navigate("/admin/pages/new")}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Halaman Baru
           </button>
@@ -123,9 +123,9 @@ export default function PagesListPage() {
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-sm text-ink-secondary"
         >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Memuat halaman...
         </div>
       )}
@@ -133,13 +133,13 @@ export default function PagesListPage() {
       {!isLoading && loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-6"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6"
         >
-          <p className="text-sm text-red-700">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
           <button
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Coba lagi
           </button>
@@ -147,43 +147,43 @@ export default function PagesListPage() {
       )}
 
       {!isLoading && !loadError && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50">
+            <table className="min-w-full divide-y divide-line text-sm">
+              <thead className="bg-page">
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-left font-medium text-slate-500"
+                    className="px-4 py-3 text-left font-medium text-ink-secondary"
                   >
                     Judul
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-left font-medium text-slate-500"
+                    className="px-4 py-3 text-left font-medium text-ink-secondary"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-left font-medium text-slate-500"
+                    className="px-4 py-3 text-left font-medium text-ink-secondary"
                   >
                     Urutan
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-right font-medium text-slate-500"
+                    className="px-4 py-3 text-right font-medium text-ink-secondary"
                   >
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {items.length === 0 && (
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-4 py-8 text-center text-slate-500"
+                      className="px-4 py-8 text-center text-ink-secondary"
                     >
                       Belum ada halaman.
                     </td>
@@ -192,8 +192,8 @@ export default function PagesListPage() {
                 {items.map((page) => (
                   <tr key={page.id}>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{page.title}</p>
-                      <p className="text-xs text-slate-500">/{page.slug}</p>
+                      <p className="font-medium text-ink">{page.title}</p>
+                      <p className="text-xs text-ink-secondary">/{page.slug}</p>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge
@@ -201,7 +201,7 @@ export default function PagesListPage() {
                         visible={page.visible}
                       />
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 text-ink-secondary">
                       {page.sortOrder}
                     </td>
                     <td className="px-4 py-3">
@@ -215,7 +215,7 @@ export default function PagesListPage() {
                               ? `Batalkan terbit ${page.title}`
                               : `Terbitkan ${page.title}`
                           }
-                          className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {page.status === "published"
                             ? "Jadikan draft"
@@ -227,7 +227,7 @@ export default function PagesListPage() {
                             navigate(`/admin/pages/${page.id}`)
                           }
                           aria-label={`Edit ${page.title}`}
-                          className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                          className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
                         >
                           Edit
                         </button>
@@ -235,7 +235,7 @@ export default function PagesListPage() {
                           type="button"
                           onClick={() => setPendingDelete(page)}
                           aria-label={`Hapus ${page.title}`}
-                          className="rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                          className="rounded-lg border border-danger-line px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
                         >
                           Hapus
                         </button>

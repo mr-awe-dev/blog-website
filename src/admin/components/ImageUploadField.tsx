@@ -54,18 +54,18 @@ export default function ImageUploadField({
   return (
     <div>
       {value ? (
-        <div className="relative overflow-hidden rounded-xl border border-slate-200">
+        <div className="relative overflow-hidden rounded-xl border border-line">
           <img
             src={value.url}
             alt="Pratinjau gambar"
             className="h-40 w-full object-cover"
           />
-          <div className="flex items-center justify-between gap-2 bg-white px-3 py-2">
-            <span className="truncate text-xs text-slate-500">{value.url}</span>
+          <div className="flex items-center justify-between gap-2 bg-surface px-3 py-2">
+            <span className="truncate text-xs text-ink-secondary">{value.url}</span>
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="shrink-0 rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+              className="shrink-0 rounded-lg border border-danger-line px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
             >
               Hapus
             </button>
@@ -76,11 +76,11 @@ export default function ImageUploadField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-sm text-slate-500 transition-colors hover:border-emerald-400 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line text-sm text-ink-secondary transition-colors hover:border-brand hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isUploading ? (
             <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
               Mengunggah...
             </>
           ) : (
@@ -114,7 +114,7 @@ export default function ImageUploadField({
       />
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}

@@ -76,10 +76,10 @@ const EMPTY_FORM: ArticleForm = {
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
+  "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand-soft";
 
 const checkboxClass =
-  "h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500";
+  "h-4 w-4 rounded border-line text-brand-ink focus:ring-brand";
 
 const jsonHeaders = { "Content-Type": "application/json" };
 
@@ -314,7 +314,7 @@ export default function ArticleEditorPage() {
           <button
             type="button"
             onClick={() => navigate("/admin/articles")}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100"
+            className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
           >
             Kembali
           </button>
@@ -324,9 +324,9 @@ export default function ArticleEditorPage() {
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-sm text-ink-secondary"
         >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Memuat artikel...
         </div>
       )}
@@ -334,13 +334,13 @@ export default function ArticleEditorPage() {
       {!isLoading && loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 p-6"
+          className="rounded-2xl border border-danger-line bg-danger-soft p-6"
         >
-          <p className="text-sm text-red-700">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
           <button
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+            className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
           >
             Coba lagi
           </button>
@@ -356,8 +356,8 @@ export default function ArticleEditorPage() {
             void handleSave();
           }}
         >
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Konten</h2>
+          <section className="rounded-2xl border border-line bg-surface p-6">
+            <h2 className="text-base font-semibold text-ink">Konten</h2>
             <div className="mt-4 space-y-4">
               <FormField
                 label="Judul"
@@ -455,8 +455,8 @@ export default function ArticleEditorPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">
+          <section className="rounded-2xl border border-line bg-surface p-6">
+            <h2 className="text-base font-semibold text-ink">
               Publikasi
             </h2>
             <div className="mt-4 space-y-4">
@@ -493,7 +493,7 @@ export default function ArticleEditorPage() {
                 </FormField>
               </div>
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-ink">
                   <input
                     type="checkbox"
                     className={checkboxClass}
@@ -504,7 +504,7 @@ export default function ArticleEditorPage() {
                   />
                   Tandai sebagai trending
                 </label>
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-ink">
                   <input
                     type="checkbox"
                     className={checkboxClass}
@@ -519,8 +519,8 @@ export default function ArticleEditorPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">SEO</h2>
+          <section className="rounded-2xl border border-line bg-surface p-6">
+            <h2 className="text-base font-semibold text-ink">SEO</h2>
             <div className="mt-4 space-y-4">
               <FormField label="Judul SEO" htmlFor="article-meta-title">
                 <input

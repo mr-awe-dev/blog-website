@@ -57,7 +57,7 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onCancel}
     >
       <div
@@ -68,18 +68,18 @@ export default function ConfirmDialog({
         aria-describedby={description ? "confirm-dialog-description" : undefined}
         onKeyDown={trapFocus}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card"
       >
         <h2
           id="confirm-dialog-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-ink"
         >
           {title}
         </h2>
         {description && (
           <p
             id="confirm-dialog-description"
-            className="mt-2 text-sm text-slate-500"
+            className="mt-2 text-sm text-ink-secondary"
           >
             {description}
           </p>
@@ -89,7 +89,7 @@ export default function ConfirmDialog({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100"
+            className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
           >
             Batal
           </button>
