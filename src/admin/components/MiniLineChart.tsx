@@ -39,8 +39,7 @@ export default function MiniLineChart({
   const span = max - min;
 
   const points: [number, number][] = data.map((value, index) => {
-    const x =
-      data.length === 1 ? 0 : (index / (data.length - 1)) * VIEW_WIDTH;
+    const x = data.length === 1 ? 0 : (index / (data.length - 1)) * VIEW_WIDTH;
     const y =
       span === 0
         ? VIEW_HEIGHT / 2

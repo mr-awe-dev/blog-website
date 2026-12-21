@@ -53,8 +53,8 @@ const BlogListPage = () => {
           Blog
         </h1>
         <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed max-w-3xl">
-          Artikel dan wawasan seputar pertanian modern, tips bercocok tanam,
-          dan cerita dari lapangan.
+          Artikel dan wawasan seputar pertanian modern, tips bercocok tanam, dan
+          cerita dari lapangan.
         </p>
       </div>
 
@@ -111,9 +111,7 @@ const BlogListPage = () => {
             >
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) => Math.max(current - 1, 1))
-                }
+                onClick={() => setPage((current) => Math.max(current - 1, 1))}
                 disabled={page <= 1}
                 className="glass rounded-full px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
               >

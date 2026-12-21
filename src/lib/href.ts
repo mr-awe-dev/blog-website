@@ -21,9 +21,7 @@ export interface ResolvedHref {
   internal: boolean;
 }
 
-export function resolveHref(
-  href: string | null | undefined,
-): ResolvedHref {
+export function resolveHref(href: string | null | undefined): ResolvedHref {
   if (!isSafeHref(href)) return { href: "#", internal: false };
   return { href, internal: isInternalHref(href) };
 }

@@ -30,7 +30,8 @@ const FAQ_ANSWER =
 const FAQ_SHORT_ANSWER =
   "Lorem Ipsum is simply dummy text of the printing and typesetting industry.";
 
-const ARTICLE_TITLE = "Delivery is reschedule for the next available time slot.";
+const ARTICLE_TITLE =
+  "Delivery is reschedule for the next available time slot.";
 
 const ARTICLE_EXCERPT =
   "Lorem ipsum dolor sit amet netussed consectetur. Enim viverra odio netus sed id. Consequat";
@@ -115,9 +116,9 @@ async function main(): Promise<void> {
     { alt: "Golden wheat harvest", sortOrder: 2 },
   ];
   const existingSlideAlts = new Set(
-    (await db.select({ alt: schema.heroSlides.alt }).from(schema.heroSlides)).map(
-      (row) => row.alt,
-    ),
+    (
+      await db.select({ alt: schema.heroSlides.alt }).from(schema.heroSlides)
+    ).map((row) => row.alt),
   );
   const missingSlides = slideSeed
     .filter((slide) => !existingSlideAlts.has(slide.alt))
@@ -174,7 +175,11 @@ async function main(): Promise<void> {
 
   const faqSeed = [
     { question: "Suppliers Mapping", answer: FAQ_ANSWER, defaultOpen: true },
-    { question: "Risk Assessment?", answer: FAQ_SHORT_ANSWER, defaultOpen: false },
+    {
+      question: "Risk Assessment?",
+      answer: FAQ_SHORT_ANSWER,
+      defaultOpen: false,
+    },
     {
       question: "Who is companies be impacted by eudr?",
       answer: FAQ_SHORT_ANSWER,
@@ -194,7 +199,10 @@ async function main(): Promise<void> {
   const existingFaqKeys = new Set(
     (
       await db
-        .select({ question: schema.faqs.question, sortOrder: schema.faqs.sortOrder })
+        .select({
+          question: schema.faqs.question,
+          sortOrder: schema.faqs.sortOrder,
+        })
         .from(schema.faqs)
     ).map((row) => `${row.sortOrder}:${row.question}`),
   );
@@ -227,7 +235,10 @@ async function main(): Promise<void> {
     .onConflictDoNothing();
 
   const footerColumnSeed = [
-    { title: "Company", links: ["Service", "About", "Blog", "Terms", "Cookie policy"] },
+    {
+      title: "Company",
+      links: ["Service", "About", "Blog", "Terms", "Cookie policy"],
+    },
     { title: "Support", links: ["How it works", "Pricing", "Help centre"] },
   ];
   for (const [columnIndex, column] of footerColumnSeed.entries()) {

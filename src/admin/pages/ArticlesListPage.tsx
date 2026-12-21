@@ -161,7 +161,10 @@ export default function ArticlesListPage() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label htmlFor="article-status-filter" className="text-sm text-ink-secondary">
+        <label
+          htmlFor="article-status-filter"
+          className="text-sm text-ink-secondary"
+        >
           Filter status
         </label>
         <select
@@ -258,10 +261,10 @@ export default function ArticlesListPage() {
                   {items.map((article) => (
                     <tr key={article.id}>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-ink">
-                          {article.title}
+                        <p className="font-medium text-ink">{article.title}</p>
+                        <p className="text-xs text-ink-secondary">
+                          /{article.slug}
                         </p>
-                        <p className="text-xs text-ink-secondary">/{article.slug}</p>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge

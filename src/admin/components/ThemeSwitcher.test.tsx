@@ -10,8 +10,10 @@ function installMatchMedia(prefersDark: boolean) {
     media: "(prefers-color-scheme: dark)",
     addEventListener: (_: string, cb: (event: MediaQueryListEvent) => void) =>
       listeners.add(cb),
-    removeEventListener: (_: string, cb: (event: MediaQueryListEvent) => void) =>
-      listeners.delete(cb),
+    removeEventListener: (
+      _: string,
+      cb: (event: MediaQueryListEvent) => void,
+    ) => listeners.delete(cb),
   };
   window.matchMedia = vi.fn().mockReturnValue(mql);
   return {

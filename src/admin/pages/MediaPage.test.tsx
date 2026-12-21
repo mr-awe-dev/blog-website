@@ -129,8 +129,12 @@ describe("MediaPage", () => {
         screen.queryByRole("button", { name: "Hapus hero.jpg" }),
       ).not.toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: "Hapus logo.png" })).toBeEnabled();
-    expect(adminFetchMock).toHaveBeenCalledWith("/api/admin/media?usage=unused");
+    expect(
+      screen.getByRole("button", { name: "Hapus logo.png" }),
+    ).toBeEnabled();
+    expect(adminFetchMock).toHaveBeenCalledWith(
+      "/api/admin/media?usage=unused",
+    );
     expect(adminFetchMock).not.toHaveBeenCalledWith("/api/admin/media");
   });
 
@@ -193,7 +197,8 @@ describe("MediaPage", () => {
 
     await waitFor(() => {
       const postCall = adminFetchMock.mock.calls.find(
-        ([path, init]) => path === "/api/admin/media" && init?.method === "POST",
+        ([path, init]) =>
+          path === "/api/admin/media" && init?.method === "POST",
       );
       expect(postCall).toBeDefined();
       expect(postCall?.[1].body).toBeInstanceOf(FormData);

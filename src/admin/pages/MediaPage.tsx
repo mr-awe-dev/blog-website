@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiRequestError, adminFetch } from "../../lib/api";
 import ConfirmDialog from "../components/ConfirmDialog";
 import PageHeader from "../components/PageHeader";
@@ -134,7 +129,11 @@ export default function MediaPage() {
     try {
       const saved = await adminFetch<MediaItemDto>(
         `/api/admin/media/${item.id}`,
-        { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ alt }) },
+        {
+          method: "PATCH",
+          headers: jsonHeaders,
+          body: JSON.stringify({ alt }),
+        },
       );
       const nextAlt = saved?.alt ?? alt;
       setItems((current) =>
@@ -316,9 +315,7 @@ export default function MediaPage() {
                       <button
                         type="button"
                         aria-label={`Simpan alt ${fileName}`}
-                        disabled={
-                          savingAltId !== null || draft === item.alt
-                        }
+                        disabled={savingAltId !== null || draft === item.alt}
                         onClick={() => void handleSaveAlt(item)}
                         className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40"
                       >

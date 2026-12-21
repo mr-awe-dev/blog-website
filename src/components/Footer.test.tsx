@@ -82,9 +82,8 @@ describe("Footer", () => {
   it("renders the privacy policy link from the CMS", () => {
     renderFooter({ ...defaultSiteContent.footer, privacyUrl: "/privasi" });
 
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-      "href",
-      "/privasi",
-    );
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privasi");
   });
 });

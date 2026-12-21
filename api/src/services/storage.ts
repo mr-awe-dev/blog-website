@@ -1,4 +1,8 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getEnv } from "../env";
 import { mediaUrl } from "../lib/media-url";
 
@@ -16,7 +20,9 @@ export function createStorage(): StorageService {
   const env = getEnv();
   if (!env.AWS_ENDPOINT_URL_S3 && !warnedMissingEndpoint) {
     warnedMissingEndpoint = true;
-    console.warn("AWS_ENDPOINT_URL_S3 is not set; S3 requests will use the default AWS endpoint");
+    console.warn(
+      "AWS_ENDPOINT_URL_S3 is not set; S3 requests will use the default AWS endpoint",
+    );
   }
   const client = new S3Client({
     region: env.AWS_REGION ?? "us-east-1",

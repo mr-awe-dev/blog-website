@@ -326,167 +326,169 @@ export default function WebsiteSettingsPage() {
               void handleSave();
             }}
           >
-          <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">Identitas</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <FormField label="Nama Situs" htmlFor="site-name">
-                <input
-                  id="site-name"
-                  className={inputClass}
-                  value={form.siteName}
-                  onChange={(event) => update({ siteName: event.target.value })}
-                />
-              </FormField>
-              <FormField label="Nama Brand" htmlFor="site-brand">
-                <input
-                  id="site-brand"
-                  className={inputClass}
-                  value={form.brandName}
-                  onChange={(event) => update({ brandName: event.target.value })}
-                />
-              </FormField>
-            </div>
-            <div className="mt-4">
-              <FormField
-                label="Deskripsi"
-                htmlFor="site-description"
-                hint="Ringkasan singkat website yang tampil di hasil pencarian."
-              >
-                <textarea
-                  id="site-description"
-                  rows={3}
-                  className={inputClass}
-                  value={form.description}
-                  onChange={(event) =>
-                    update({ description: event.target.value })
-                  }
-                />
-              </FormField>
-            </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <FormField
-                label="Logo"
-                htmlFor="site-logo"
-                hint="PNG, JPEG, WebP, AVIF, atau GIF. Maksimal 5 MB."
-              >
-                <div
-                  id="site-logo"
-                  role="group"
-                  aria-labelledby="site-logo-label"
-                  aria-describedby="site-logo-hint"
-                >
-                  <ImageUploadField
-                    value={form.logo}
-                    onChange={(logo) => update({ logo })}
+            <section className="rounded-2xl border border-line bg-surface p-6">
+              <h2 className="text-base font-semibold text-ink">Identitas</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <FormField label="Nama Situs" htmlFor="site-name">
+                  <input
+                    id="site-name"
+                    className={inputClass}
+                    value={form.siteName}
+                    onChange={(event) =>
+                      update({ siteName: event.target.value })
+                    }
                   />
-                </div>
-              </FormField>
-              <FormField
-                label="Favicon"
-                htmlFor="site-favicon"
-                hint="Ikon kecil di tab browser. Disarankan gambar persegi."
-              >
-                <div
-                  id="site-favicon"
-                  role="group"
-                  aria-labelledby="site-favicon-label"
-                  aria-describedby="site-favicon-hint"
-                >
-                  <ImageUploadField
-                    value={form.favicon}
-                    onChange={(favicon) => update({ favicon })}
+                </FormField>
+                <FormField label="Nama Brand" htmlFor="site-brand">
+                  <input
+                    id="site-brand"
+                    className={inputClass}
+                    value={form.brandName}
+                    onChange={(event) =>
+                      update({ brandName: event.target.value })
+                    }
                   />
-                </div>
-              </FormField>
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">Kontak</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <FormField label="Email Kontak" htmlFor="site-contact-email">
-                <input
-                  id="site-contact-email"
-                  type="email"
-                  className={inputClass}
-                  value={form.contactEmail}
-                  onChange={(event) =>
-                    update({ contactEmail: event.target.value })
-                  }
-                />
-              </FormField>
-              <FormField
-                label="Info Kontak"
-                htmlFor="site-contact-info"
-                hint="Alamat atau nomor telepon yang tampil di footer."
-              >
-                <input
-                  id="site-contact-info"
-                  className={inputClass}
-                  value={form.contactInfo}
-                  onChange={(event) =>
-                    update({ contactInfo: event.target.value })
-                  }
-                />
-              </FormField>
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">
-              SEO Default
-            </h2>
-            <div className="mt-4 space-y-4">
-              <FormField label="Judul SEO Default" htmlFor="site-seo-title">
-                <input
-                  id="site-seo-title"
-                  className={inputClass}
-                  value={form.defaultSeoTitle}
-                  onChange={(event) =>
-                    update({ defaultSeoTitle: event.target.value })
-                  }
-                />
-              </FormField>
-              <FormField
-                label="Deskripsi SEO Default"
-                htmlFor="site-seo-description"
-              >
-                <textarea
-                  id="site-seo-description"
-                  rows={3}
-                  className={inputClass}
-                  value={form.defaultSeoDescription}
-                  onChange={(event) =>
-                    update({ defaultSeoDescription: event.target.value })
-                  }
-                />
-              </FormField>
-              <FormField
-                label="Gambar OG"
-                htmlFor="site-og"
-                hint="Gambar pratinjau saat tautan dibagikan di media sosial."
-              >
-                <div
-                  id="site-og"
-                  role="group"
-                  aria-labelledby="site-og-label"
-                  aria-describedby="site-og-hint"
+                </FormField>
+              </div>
+              <div className="mt-4">
+                <FormField
+                  label="Deskripsi"
+                  htmlFor="site-description"
+                  hint="Ringkasan singkat website yang tampil di hasil pencarian."
                 >
-                  <ImageUploadField
-                    value={form.og}
-                    onChange={(og) => update({ og })}
+                  <textarea
+                    id="site-description"
+                    rows={3}
+                    className={inputClass}
+                    value={form.description}
+                    onChange={(event) =>
+                      update({ description: event.target.value })
+                    }
                   />
-                </div>
-              </FormField>
-            </div>
-          </section>
+                </FormField>
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Logo"
+                  htmlFor="site-logo"
+                  hint="PNG, JPEG, WebP, AVIF, atau GIF. Maksimal 5 MB."
+                >
+                  <div
+                    id="site-logo"
+                    role="group"
+                    aria-labelledby="site-logo-label"
+                    aria-describedby="site-logo-hint"
+                  >
+                    <ImageUploadField
+                      value={form.logo}
+                      onChange={(logo) => update({ logo })}
+                    />
+                  </div>
+                </FormField>
+                <FormField
+                  label="Favicon"
+                  htmlFor="site-favicon"
+                  hint="Ikon kecil di tab browser. Disarankan gambar persegi."
+                >
+                  <div
+                    id="site-favicon"
+                    role="group"
+                    aria-labelledby="site-favicon-label"
+                    aria-describedby="site-favicon-hint"
+                  >
+                    <ImageUploadField
+                      value={form.favicon}
+                      onChange={(favicon) => update({ favicon })}
+                    />
+                  </div>
+                </FormField>
+              </div>
+            </section>
 
-          <FormActions
-            onSave={handleSave}
-            onCancel={handleCancel}
-            isSaving={isSaving}
-            isDirty={isSiteDirty}
-          />
+            <section className="rounded-2xl border border-line bg-surface p-6">
+              <h2 className="text-base font-semibold text-ink">Kontak</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <FormField label="Email Kontak" htmlFor="site-contact-email">
+                  <input
+                    id="site-contact-email"
+                    type="email"
+                    className={inputClass}
+                    value={form.contactEmail}
+                    onChange={(event) =>
+                      update({ contactEmail: event.target.value })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  label="Info Kontak"
+                  htmlFor="site-contact-info"
+                  hint="Alamat atau nomor telepon yang tampil di footer."
+                >
+                  <input
+                    id="site-contact-info"
+                    className={inputClass}
+                    value={form.contactInfo}
+                    onChange={(event) =>
+                      update({ contactInfo: event.target.value })
+                    }
+                  />
+                </FormField>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-line bg-surface p-6">
+              <h2 className="text-base font-semibold text-ink">SEO Default</h2>
+              <div className="mt-4 space-y-4">
+                <FormField label="Judul SEO Default" htmlFor="site-seo-title">
+                  <input
+                    id="site-seo-title"
+                    className={inputClass}
+                    value={form.defaultSeoTitle}
+                    onChange={(event) =>
+                      update({ defaultSeoTitle: event.target.value })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  label="Deskripsi SEO Default"
+                  htmlFor="site-seo-description"
+                >
+                  <textarea
+                    id="site-seo-description"
+                    rows={3}
+                    className={inputClass}
+                    value={form.defaultSeoDescription}
+                    onChange={(event) =>
+                      update({ defaultSeoDescription: event.target.value })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  label="Gambar OG"
+                  htmlFor="site-og"
+                  hint="Gambar pratinjau saat tautan dibagikan di media sosial."
+                >
+                  <div
+                    id="site-og"
+                    role="group"
+                    aria-labelledby="site-og-label"
+                    aria-describedby="site-og-hint"
+                  >
+                    <ImageUploadField
+                      value={form.og}
+                      onChange={(og) => update({ og })}
+                    />
+                  </div>
+                </FormField>
+              </div>
+            </section>
+
+            <FormActions
+              onSave={handleSave}
+              onCancel={handleCancel}
+              isSaving={isSaving}
+              isDirty={isSiteDirty}
+            />
           </form>
 
           <section className="rounded-2xl border border-line bg-surface p-6">
@@ -569,9 +571,7 @@ export default function WebsiteSettingsPage() {
                   disabled={!isTrendingDirty || isSavingTrending}
                   className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {isSavingTrending
-                    ? "Menyimpan..."
-                    : "Simpan Bagian Trending"}
+                  {isSavingTrending ? "Menyimpan..." : "Simpan Bagian Trending"}
                 </button>
               </div>
             </div>

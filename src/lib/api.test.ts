@@ -147,7 +147,9 @@ describe("adminFetch", () => {
     tokenMock.mockResolvedValue({ data: { token: "expired-token" } });
     fetchMock.mockResolvedValue(
       jsonResponse(
-        { error: { code: "unauthorized", message: "Invalid or expired token" } },
+        {
+          error: { code: "unauthorized", message: "Invalid or expired token" },
+        },
         401,
       ),
     );

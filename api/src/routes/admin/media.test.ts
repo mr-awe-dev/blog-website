@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as schema from "../../db/schema";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -12,9 +20,11 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
 
 const { storageMock } = vi.hoisted(() => ({
@@ -31,7 +41,12 @@ vi.mock("../../auth/verify", () => ({ verifyToken: vi.fn() }));
 const { verifyToken } = await import("../../auth/verify");
 const { default: app } = await import("../../index");
 
-type MediaBody = { id: string; publicUrl: string; mimeType: string; sizeBytes: number };
+type MediaBody = {
+  id: string;
+  publicUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+};
 type ErrorBody = { error: { code: string; message: string } };
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -42,7 +57,11 @@ const pngBytes = (size = 64): Uint8Array => {
   return buf;
 };
 
-const fileForm = (bytes: Uint8Array, filename: string, alt?: string): FormData => {
+const fileForm = (
+  bytes: Uint8Array,
+  filename: string,
+  alt?: string,
+): FormData => {
   const data = new FormData();
   data.append("file", new Blob([bytes]), filename);
   if (alt !== undefined) data.append("alt", alt);
@@ -91,17 +110,26 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
   };
 
   beforeAll(async () => {
-    await db.insert(schema.adminUsers).values({ userId: adminId }).onConflictDoNothing();
+    await db
+      .insert(schema.adminUsers)
+      .values({ userId: adminId })
+      .onConflictDoNothing();
   });
 
   afterAll(async () => {
     if (createdArticleIds.length > 0) {
-      await db.delete(schema.articles).where(inArray(schema.articles.id, createdArticleIds));
+      await db
+        .delete(schema.articles)
+        .where(inArray(schema.articles.id, createdArticleIds));
     }
     if (createdMediaIds.length > 0) {
-      await db.delete(schema.mediaAssets).where(inArray(schema.mediaAssets.id, createdMediaIds));
+      await db
+        .delete(schema.mediaAssets)
+        .where(inArray(schema.mediaAssets.id, createdMediaIds));
     }
-    await db.delete(schema.adminUsers).where(eq(schema.adminUsers.userId, adminId));
+    await db
+      .delete(schema.adminUsers)
+      .where(eq(schema.adminUsers.userId, adminId));
     await pool.end();
   });
 
@@ -124,7 +152,9 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
 
     expect(body.data.mimeType).toBe("image/png");
     expect(body.data.sizeBytes).toBe(bytes.length);
-    expect(body.data.publicUrl).toMatch(/^https:\/\/storage\.test\/media\/[0-9a-f-]{36}\.png$/);
+    expect(body.data.publicUrl).toMatch(
+      /^https:\/\/storage\.test\/media\/[0-9a-f-]{36}\.png$/,
+    );
 
     const [row] = await db
       .select()
@@ -189,7 +219,9 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
   it("requires authentication", async () => {
     const list = await app.request(url());
     expect(list.status).toBe(401);
-    expect(await list.json()).toMatchObject({ error: { code: "unauthorized" } });
+    expect(await list.json()).toMatchObject({
+      error: { code: "unauthorized" },
+    });
 
     const uploadRes = await app.request(url(), {
       method: "POST",
@@ -197,7 +229,9 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
     });
     expect(uploadRes.status).toBe(401);
 
-    const del = await app.request(url(`/${randomUUID()}`), { method: "DELETE" });
+    const del = await app.request(url(`/${randomUUID()}`), {
+      method: "DELETE",
+    });
     expect(del.status).toBe(401);
   });
 
@@ -241,7 +275,9 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
       body: JSON.stringify({ alt: "Alt baru" }),
     });
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { data: { alt: string; publicUrl: string } };
+    const body = (await res.json()) as {
+      data: { alt: string; publicUrl: string };
+    };
     expect(body.data.alt).toBe("Alt baru");
     expect(body.data.publicUrl).toBe(`https://storage.test/${media.objectKey}`);
 
@@ -266,22 +302,26 @@ describe.skipIf(!testDatabaseUrl)("admin media endpoints", () => {
     createdMediaIds.push(unused.id, used.id);
     await insertArticleUsing(used.id);
 
-    const unusedRes = await app.request(url("?usage=unused"), { headers: authHeaders });
+    const unusedRes = await app.request(url("?usage=unused"), {
+      headers: authHeaders,
+    });
     expect(unusedRes.status).toBe(200);
-    const unusedIds = ((await unusedRes.json()) as { data: Array<{ id: string }> }).data.map(
-      (item) => item.id,
-    );
+    const unusedIds = (
+      (await unusedRes.json()) as { data: Array<{ id: string }> }
+    ).data.map((item) => item.id);
     expect(unusedIds).toContain(unused.id);
     expect(unusedIds).not.toContain(used.id);
 
     const allRes = await app.request(url(), { headers: authHeaders });
     expect(allRes.status).toBe(200);
-    const allIds = ((await allRes.json()) as { data: Array<{ id: string }> }).data.map(
-      (item) => item.id,
-    );
+    const allIds = (
+      (await allRes.json()) as { data: Array<{ id: string }> }
+    ).data.map((item) => item.id);
     expect(allIds).toEqual(expect.arrayContaining([unused.id, used.id]));
 
-    const invalid = await app.request(url("?usage=bogus"), { headers: authHeaders });
+    const invalid = await app.request(url("?usage=bogus"), {
+      headers: authHeaders,
+    });
     expect(invalid.status).toBe(422);
   });
 });

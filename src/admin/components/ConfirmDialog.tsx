@@ -65,7 +65,9 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        aria-describedby={description ? "confirm-dialog-description" : undefined}
+        aria-describedby={
+          description ? "confirm-dialog-description" : undefined
+        }
         onKeyDown={trapFocus}
         onClick={(event) => event.stopPropagation()}
         className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card"

@@ -8,8 +8,15 @@ import { requireAdmin, type AdminEnv } from "../../middleware/require-admin";
 import { contentStatusSchema, pageInputSchema } from "../../schemas";
 
 function validationError(c: Context, error: z.ZodError): Response {
-  const fields = [...new Set(error.issues.map((issue) => issue.path.join(".") || "body"))];
-  return apiError(c, 422, "validation_error", `Invalid fields: ${fields.join(", ")}`);
+  const fields = [
+    ...new Set(error.issues.map((issue) => issue.path.join(".") || "body")),
+  ];
+  return apiError(
+    c,
+    422,
+    "validation_error",
+    `Invalid fields: ${fields.join(", ")}`,
+  );
 }
 
 function validId(c: Context): string | null {
@@ -17,14 +24,19 @@ function validId(c: Context): string | null {
   return z.uuid().safeParse(id).success ? id : null;
 }
 
-const notFound = (c: Context) => apiError(c, 404, "not_found", "Page not found");
+const notFound = (c: Context) =>
+  apiError(c, 404, "not_found", "Page not found");
 
-const slugTaken = (c: Context) => apiError(c, 409, "slug_taken", "Slug already exists");
+const slugTaken = (c: Context) =>
+  apiError(c, 409, "slug_taken", "Slug already exists");
 
 function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; current && depth < 3; depth += 1) {
-    if (typeof current === "object" && (current as { code?: unknown }).code === "23505") {
+    if (
+      typeof current === "object" &&
+      (current as { code?: unknown }).code === "23505"
+    ) {
       return true;
     }
     current = (current as { cause?: unknown }).cause;
@@ -45,7 +57,9 @@ adminPageRoutes.get("/", async () => {
 });
 
 adminPageRoutes.post("/", async (c) => {
-  const parsed = pageInputSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = pageInputSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
   try {
     const [row] = await getDb().insert(pages).values(parsed.data).returning();
@@ -59,7 +73,11 @@ adminPageRoutes.post("/", async (c) => {
 adminPageRoutes.get("/:id", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const [row] = await getDb().select().from(pages).where(eq(pages.id, id)).limit(1);
+  const [row] = await getDb()
+    .select()
+    .from(pages)
+    .where(eq(pages.id, id))
+    .limit(1);
   if (!row) return notFound(c);
   return ok(row);
 });
@@ -67,7 +85,9 @@ adminPageRoutes.get("/:id", async (c) => {
 adminPageRoutes.put("/:id", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const parsed = pageInputSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = pageInputSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
   try {
     const [row] = await getDb()
@@ -86,7 +106,9 @@ adminPageRoutes.put("/:id", async (c) => {
 adminPageRoutes.patch("/:id/status", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const parsed = contentStatusSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = contentStatusSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
   const [row] = await getDb()
     .update(pages)

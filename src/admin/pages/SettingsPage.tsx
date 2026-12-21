@@ -159,7 +159,8 @@ export default function SettingsPage() {
   );
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isDirty = !isLoading && JSON.stringify(seo) !== JSON.stringify(seoBaseline);
+  const isDirty =
+    !isLoading && JSON.stringify(seo) !== JSON.stringify(seoBaseline);
 
   const handleBeforeUnload = useCallback(
     (event: BeforeUnloadEvent) => {
@@ -184,9 +185,7 @@ export default function SettingsPage() {
     ])
       .then(([settings, media, socialLinks]) => {
         if (!active) return;
-        const urlById = new Map(
-          media.map((item) => [item.id, item.publicUrl]),
-        );
+        const urlById = new Map(media.map((item) => [item.id, item.publicUrl]));
         const nextSeo = toSeoForm(settings, urlById);
         setSite(toSiteFields(settings));
         setSeo(nextSeo);
@@ -371,19 +370,22 @@ export default function SettingsPage() {
             }}
           >
             <section className="rounded-2xl border border-line bg-surface p-6">
-              <h2 className="text-base font-semibold text-ink">
-                SEO Default
-              </h2>
+              <h2 className="text-base font-semibold text-ink">SEO Default</h2>
               <p className="mt-1 text-sm text-ink-secondary">
                 Meta default untuk halaman yang tidak memiliki SEO sendiri.
               </p>
               <div className="mt-4 space-y-4">
-                <FormField label="Judul SEO Default" htmlFor="settings-seo-title">
+                <FormField
+                  label="Judul SEO Default"
+                  htmlFor="settings-seo-title"
+                >
                   <input
                     id="settings-seo-title"
                     className={inputClass}
                     value={seo.title}
-                    onChange={(event) => updateSeo({ title: event.target.value })}
+                    onChange={(event) =>
+                      updateSeo({ title: event.target.value })
+                    }
                   />
                 </FormField>
                 <FormField
@@ -544,7 +546,9 @@ export default function SettingsPage() {
                     <p className="truncate text-sm font-medium text-ink">
                       {link.platform}
                     </p>
-                    <p className="truncate text-xs text-ink-secondary">{link.url}</p>
+                    <p className="truncate text-xs text-ink-secondary">
+                      {link.url}
+                    </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {!link.visible && (

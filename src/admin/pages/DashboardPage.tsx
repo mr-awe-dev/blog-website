@@ -195,10 +195,7 @@ export default function DashboardPage() {
       </div>
 
       {isLoading && (
-        <div
-          role="status"
-          className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
-        >
+        <div role="status" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
@@ -267,16 +264,10 @@ export default function DashboardPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {QUICK_LINKS.map(({ icon, tone, ...link }) => (
-            <QuickAccessCard
-              key={link.to}
-              {...link}
-              icon={icon}
-              tone={tone}
-            />
+            <QuickAccessCard key={link.to} {...link} icon={icon} tone={tone} />
           ))}
         </div>
       </section>
     </div>
   );
 }
-

@@ -18,7 +18,8 @@ async function resolveUserId(c: Context<AdminEnv>): Promise<string | Response> {
   const token = bearerToken(c.req.header("Authorization"));
   if (!token) return apiError(c, 401, "unauthorized", "Missing bearer token");
   const payload = await verifyToken(token);
-  if (!payload) return apiError(c, 401, "unauthorized", "Invalid or expired token");
+  if (!payload)
+    return apiError(c, 401, "unauthorized", "Invalid or expired token");
   return payload.sub;
 }
 
@@ -37,7 +38,8 @@ export const requireAdmin: MiddlewareHandler<AdminEnv> = async (c, next) => {
     .from(adminUsers)
     .where(eq(adminUsers.userId, userId))
     .limit(1);
-  if (rows.length === 0) return apiError(c, 403, "forbidden", "Admin access required");
+  if (rows.length === 0)
+    return apiError(c, 403, "forbidden", "Admin access required");
   c.set("userId", userId);
   await next();
 };

@@ -25,16 +25,30 @@ import {
 type SingletonTable = PgTable & { id: PgColumn };
 
 function validationError(c: Context, error: z.ZodError): Response {
-  const fields = [...new Set(error.issues.map((issue) => issue.path.join(".") || "body"))];
-  return apiError(c, 422, "validation_error", `Invalid fields: ${fields.join(", ")}`);
+  const fields = [
+    ...new Set(error.issues.map((issue) => issue.path.join(".") || "body")),
+  ];
+  return apiError(
+    c,
+    422,
+    "validation_error",
+    `Invalid fields: ${fields.join(", ")}`,
+  );
 }
 
 async function readSingleton(table: SingletonTable) {
-  const [row] = await getDb().select().from(table).where(eq(table.id, 1)).limit(1);
+  const [row] = await getDb()
+    .select()
+    .from(table)
+    .where(eq(table.id, 1))
+    .limit(1);
   return row ?? null;
 }
 
-async function writeSingleton(table: SingletonTable, values: Record<string, unknown>) {
+async function writeSingleton(
+  table: SingletonTable,
+  values: Record<string, unknown>,
+) {
   const row = { id: 1, ...values, updatedAt: new Date() };
   const [saved] = await getDb()
     .insert(table)
@@ -63,9 +77,34 @@ export const adminSettingsRoutes = new Hono<AdminEnv>();
 
 adminSettingsRoutes.use("*", requireAdmin);
 
-registerSingleton(adminSettingsRoutes, "/site", siteSettings, siteSettingsSchema);
-registerSingleton(adminSettingsRoutes, "/header", headerSettings, headerSettingsSchema);
-registerSingleton(adminSettingsRoutes, "/hero", heroSettings, heroSettingsSchema);
-registerSingleton(adminSettingsRoutes, "/trending", trendingSettings, trendingSettingsSchema);
+registerSingleton(
+  adminSettingsRoutes,
+  "/site",
+  siteSettings,
+  siteSettingsSchema,
+);
+registerSingleton(
+  adminSettingsRoutes,
+  "/header",
+  headerSettings,
+  headerSettingsSchema,
+);
+registerSingleton(
+  adminSettingsRoutes,
+  "/hero",
+  heroSettings,
+  heroSettingsSchema,
+);
+registerSingleton(
+  adminSettingsRoutes,
+  "/trending",
+  trendingSettings,
+  trendingSettingsSchema,
+);
 registerSingleton(adminSettingsRoutes, "/faq", faqSettings, faqSettingsSchema);
-registerSingleton(adminSettingsRoutes, "/footer", footerSettings, footerSettingsSchema);
+registerSingleton(
+  adminSettingsRoutes,
+  "/footer",
+  footerSettings,
+  footerSettingsSchema,
+);

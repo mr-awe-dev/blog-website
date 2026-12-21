@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as schema from "../../db/schema";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -12,9 +20,11 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
 
 vi.mock("../../auth/verify", () => ({ verifyToken: vi.fn() }));
@@ -44,7 +54,12 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
   const get = (path = "", headers: Record<string, string> = authHeaders) =>
     app.request(url(path), { headers });
 
-  const send = (method: string, path: string, body: unknown, headers = authHeaders) =>
+  const send = (
+    method: string,
+    path: string,
+    body: unknown,
+    headers = authHeaders,
+  ) =>
     app.request(url(path), {
       method,
       headers: { "Content-Type": "application/json", ...headers },
@@ -54,7 +69,8 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
   const post = (body: unknown) => send("POST", "", body);
   const put = (path: string, body: unknown) => send("PUT", path, body);
   const patch = (path: string, body: unknown) => send("PATCH", path, body);
-  const del = (path: string) => app.request(url(path), { method: "DELETE", headers: authHeaders });
+  const del = (path: string) =>
+    app.request(url(path), { method: "DELETE", headers: authHeaders });
 
   const listIds = async (): Promise<string[]> => {
     const res = await get();
@@ -64,15 +80,23 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
   };
 
   beforeAll(async () => {
-    await db.insert(schema.adminUsers).values({ userId: adminId }).onConflictDoNothing();
+    await db
+      .insert(schema.adminUsers)
+      .values({ userId: adminId })
+      .onConflictDoNothing();
     navigationSnapshot = await db
-      .select({ id: schema.navigationItems.id, sortOrder: schema.navigationItems.sortOrder })
+      .select({
+        id: schema.navigationItems.id,
+        sortOrder: schema.navigationItems.sortOrder,
+      })
       .from(schema.navigationItems);
   });
 
   afterAll(async () => {
     if (createdIds.length > 0) {
-      await db.delete(schema.navigationItems).where(inArray(schema.navigationItems.id, createdIds));
+      await db
+        .delete(schema.navigationItems)
+        .where(inArray(schema.navigationItems.id, createdIds));
     }
     for (const row of navigationSnapshot) {
       await db
@@ -80,7 +104,9 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
         .set({ sortOrder: row.sortOrder })
         .where(eq(schema.navigationItems.id, row.id));
     }
-    await db.delete(schema.adminUsers).where(eq(schema.adminUsers.userId, adminId));
+    await db
+      .delete(schema.adminUsers)
+      .where(eq(schema.adminUsers.userId, adminId));
     await pool.end();
   });
 
@@ -117,7 +143,9 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
     expect(secondItem.sortOrder).toBeGreaterThan(firstItem.sortOrder);
 
     const beforeReorder = await listIds();
-    expect(beforeReorder.indexOf(firstItem.id)).toBeLessThan(beforeReorder.indexOf(secondItem.id));
+    expect(beforeReorder.indexOf(firstItem.id)).toBeLessThan(
+      beforeReorder.indexOf(secondItem.id),
+    );
 
     const updated = await put(`/${firstItem.id}`, {
       label: "Tentang Kami",
@@ -133,7 +161,9 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
 
     const toggled = await patch(`/${firstItem.id}/status`, { visible: false });
     expect(toggled.status).toBe(200);
-    expect(((await toggled.json()) as { data: NavItem }).data.visible).toBe(false);
+    expect(((await toggled.json()) as { data: NavItem }).data.visible).toBe(
+      false,
+    );
 
     const reversed = [...beforeReorder].reverse();
     const reorder = await put("/order", { ids: reversed });
@@ -156,7 +186,9 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
       visible: true,
     });
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: { code: string; message: string } };
+    const body = (await res.json()) as {
+      error: { code: string; message: string };
+    };
     expect(body.error.code).toBe("validation_error");
     expect(body.error.message).toContain("href");
     expect(body.error.message).not.toContain("javascript");
@@ -175,10 +207,14 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
 
     const ids = await listIds();
 
-    expect((await put("/order", { ids: [...ids, randomUUID()] })).status).toBe(422);
+    expect((await put("/order", { ids: [...ids, randomUUID()] })).status).toBe(
+      422,
+    );
     expect((await put("/order", { ids: ids.slice(1) })).status).toBe(422);
     expect((await put("/order", { ids: [...ids, ids[0]] })).status).toBe(422);
-    expect((await put("/order", { ids: [...ids.slice(1), "not-a-uuid"] })).status).toBe(422);
+    expect(
+      (await put("/order", { ids: [...ids.slice(1), "not-a-uuid"] })).status,
+    ).toBe(422);
 
     expect((await del(`/${tempId}`)).status).toBe(204);
   });
@@ -192,15 +228,20 @@ describe.skipIf(!testDatabaseUrl)("admin collection endpoints", () => {
       "footer-columns",
       "footer-links",
     ]) {
-      const res = await app.request(`/api/admin/${name}`, { headers: authHeaders });
+      const res = await app.request(`/api/admin/${name}`, {
+        headers: authHeaders,
+      });
       expect(res.status, name).toBe(200);
     }
 
-    const status = await app.request(`/api/admin/footer-columns/${randomUUID()}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({ visible: false }),
-    });
+    const status = await app.request(
+      `/api/admin/footer-columns/${randomUUID()}/status`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({ visible: false }),
+      },
+    );
     expect(status.status).toBe(404);
   });
 

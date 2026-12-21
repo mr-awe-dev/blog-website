@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import { asc, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as schema from "../../db/schema";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -12,9 +20,11 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
 
 vi.mock("../../auth/verify", () => ({ verifyToken: vi.fn() }));
@@ -49,7 +59,12 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
   const get = (path = "", headers: Record<string, string> = authHeaders) =>
     app.request(url(path), { headers });
 
-  const send = (method: string, path: string, body: unknown, headers = authHeaders) =>
+  const send = (
+    method: string,
+    path: string,
+    body: unknown,
+    headers = authHeaders,
+  ) =>
     app.request(url(path), {
       method,
       headers: { "Content-Type": "application/json", ...headers },
@@ -59,7 +74,8 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
   const post = (body: unknown) => send("POST", "", body);
   const put = (path: string, body: unknown) => send("PUT", path, body);
   const patch = (path: string, body: unknown) => send("PATCH", path, body);
-  const del = (path: string) => app.request(url(path), { method: "DELETE", headers: authHeaders });
+  const del = (path: string) =>
+    app.request(url(path), { method: "DELETE", headers: authHeaders });
 
   const articlePayload = (overrides: Record<string, unknown> = {}) => ({
     slug: `test-artikel-${randomUUID().slice(0, 8)}`,
@@ -79,7 +95,9 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
     ...overrides,
   });
 
-  const createArticle = async (overrides: Record<string, unknown> = {}): Promise<ArticleBody> => {
+  const createArticle = async (
+    overrides: Record<string, unknown> = {},
+  ): Promise<ArticleBody> => {
     const res = await post(articlePayload(overrides));
     expect(res.status).toBe(201);
     const article = ((await res.json()) as { data: ArticleBody }).data;
@@ -109,7 +127,10 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
     mediaId = media.id;
     mediaIds.push(media.id);
 
-    await db.insert(schema.adminUsers).values({ userId: adminId }).onConflictDoNothing();
+    await db
+      .insert(schema.adminUsers)
+      .values({ userId: adminId })
+      .onConflictDoNothing();
     sortSnapshot = await db
       .select({ id: schema.articles.id, sortOrder: schema.articles.sortOrder })
       .from(schema.articles);
@@ -117,7 +138,9 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
 
   afterAll(async () => {
     if (createdIds.length > 0) {
-      await db.delete(schema.articles).where(inArray(schema.articles.id, createdIds));
+      await db
+        .delete(schema.articles)
+        .where(inArray(schema.articles.id, createdIds));
     }
     for (const row of sortSnapshot) {
       await db
@@ -126,9 +149,13 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
         .where(eq(schema.articles.id, row.id));
     }
     if (mediaIds.length > 0) {
-      await db.delete(schema.mediaAssets).where(inArray(schema.mediaAssets.id, mediaIds));
+      await db
+        .delete(schema.mediaAssets)
+        .where(inArray(schema.mediaAssets.id, mediaIds));
     }
-    await db.delete(schema.adminUsers).where(eq(schema.adminUsers.userId, adminId));
+    await db
+      .delete(schema.adminUsers)
+      .where(eq(schema.adminUsers.userId, adminId));
     await pool.end();
   });
 
@@ -138,7 +165,11 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
 
   it("creates an article and returns it by id", async () => {
     const article = await createArticle({ title: "Artikel Baru" });
-    expect(article).toMatchObject({ title: "Artikel Baru", status: "draft", publishedAt: null });
+    expect(article).toMatchObject({
+      title: "Artikel Baru",
+      status: "draft",
+      publishedAt: null,
+    });
 
     const res = await get(`/${article.id}`);
     expect(res.status).toBe(200);
@@ -154,12 +185,16 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
 
     const res = await get(`/${article.id}`);
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { data: ArticleBody }).data.thumbnailMediaId).toBeNull();
+    expect(
+      ((await res.json()) as { data: ArticleBody }).data.thumbnailMediaId,
+    ).toBeNull();
   });
 
   it("rejects a duplicate slug with 409", async () => {
     const article = await createArticle();
-    const res = await post(articlePayload({ slug: article.slug, title: "Duplikat" }));
+    const res = await post(
+      articlePayload({ slug: article.slug, title: "Duplikat" }),
+    );
     expect(res.status).toBe(409);
     const body = (await res.json()) as { error: { code: string } };
     expect(body.error.code).toBe("slug_taken");
@@ -168,7 +203,9 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
   it("rejects an invalid slug with 422", async () => {
     const res = await post(articlePayload({ slug: "Hello World!" }));
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: { code: string; message: string } };
+    const body = (await res.json()) as {
+      error: { code: string; message: string };
+    };
     expect(body.error.code).toBe("validation_error");
     expect(body.error.message).toContain("slug");
     expect(body.error.message).not.toContain("Hello World!");
@@ -190,7 +227,9 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
   });
 
   it("keeps an explicit publishedAt", async () => {
-    const article = await createArticle({ publishedAt: "2026-01-02T03:04:05.000Z" });
+    const article = await createArticle({
+      publishedAt: "2026-01-02T03:04:05.000Z",
+    });
     const res = await patch(`/${article.id}/status`, { status: "published" });
     const published = ((await res.json()) as { data: ArticleBody }).data;
     expect(published.publishedAt).toBe("2026-01-02T03:04:05.000Z");
@@ -224,20 +263,33 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
     const draftRes = await get("?status=draft&limit=100");
     expect(draftRes.status).toBe(200);
     const draftBody = (await draftRes.json()) as {
-      data: { items: ArticleBody[]; page: number; limit: number; total: number };
+      data: {
+        items: ArticleBody[];
+        page: number;
+        limit: number;
+        total: number;
+      };
     };
     expect(draftBody.data.page).toBe(1);
     expect(draftBody.data.limit).toBe(100);
     expect(draftBody.data.items.length).toBeGreaterThan(0);
-    expect(draftBody.data.items.every((item) => item.status === "draft")).toBe(true);
+    expect(draftBody.data.items.every((item) => item.status === "draft")).toBe(
+      true,
+    );
     const draftSlugs = draftBody.data.items.map((item) => item.slug);
     expect(draftSlugs).toContain(draft.slug);
     expect(draftSlugs).not.toContain(published.slug);
 
     const publishedRes = await get("?status=published&limit=100");
-    const publishedBody = (await publishedRes.json()) as { data: { items: ArticleBody[] } };
-    expect(publishedBody.data.items.every((item) => item.status === "published")).toBe(true);
-    expect(publishedBody.data.items.map((item) => item.slug)).toContain(published.slug);
+    const publishedBody = (await publishedRes.json()) as {
+      data: { items: ArticleBody[] };
+    };
+    expect(
+      publishedBody.data.items.every((item) => item.status === "published"),
+    ).toBe(true);
+    expect(publishedBody.data.items.map((item) => item.slug)).toContain(
+      published.slug,
+    );
   });
 
   it("updates an article and refreshes updatedAt", async () => {
@@ -249,20 +301,31 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
       .where(eq(schema.articles.id, article.id));
     const res = await put(
       `/${article.id}`,
-      articlePayload({ slug: article.slug, title: "Judul Baru", isTrending: true }),
+      articlePayload({
+        slug: article.slug,
+        title: "Judul Baru",
+        isTrending: true,
+      }),
     );
     expect(res.status).toBe(200);
     const updated = ((await res.json()) as { data: ArticleBody }).data;
     expect(updated).toMatchObject({ title: "Judul Baru", isTrending: true });
-    expect(new Date(updated.updatedAt).getTime()).toBeGreaterThan(staleDate.getTime());
+    expect(new Date(updated.updatedAt).getTime()).toBeGreaterThan(
+      staleDate.getTime(),
+    );
   });
 
   it("rejects an update that collides with another slug", async () => {
     const first = await createArticle();
     const second = await createArticle();
-    const res = await put(`/${second.id}`, articlePayload({ slug: first.slug }));
+    const res = await put(
+      `/${second.id}`,
+      articlePayload({ slug: first.slug }),
+    );
     expect(res.status).toBe(409);
-    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("slug_taken");
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      "slug_taken",
+    );
   });
 
   it("reorders articles", async () => {
@@ -290,7 +353,9 @@ describe.skipIf(!testDatabaseUrl)("admin article endpoints", () => {
   it("requires authentication", async () => {
     const list = await app.request("/api/admin/articles");
     expect(list.status).toBe(401);
-    expect(await list.json()).toMatchObject({ error: { code: "unauthorized" } });
+    expect(await list.json()).toMatchObject({
+      error: { code: "unauthorized" },
+    });
 
     const create = await app.request("/api/admin/articles", {
       method: "POST",

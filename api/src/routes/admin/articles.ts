@@ -11,7 +11,10 @@ import {
   contentStatusSchema,
   reorderSchema,
 } from "../../schemas";
-import { ReorderMismatchError, reorderCollection } from "../../services/reorder";
+import {
+  ReorderMismatchError,
+  reorderCollection,
+} from "../../services/reorder";
 
 const listQuerySchema = z.object({
   status: z.preprocess(
@@ -23,8 +26,15 @@ const listQuerySchema = z.object({
 });
 
 function validationError(c: Context, error: z.ZodError): Response {
-  const fields = [...new Set(error.issues.map((issue) => issue.path.join(".") || "body"))];
-  return apiError(c, 422, "validation_error", `Invalid fields: ${fields.join(", ")}`);
+  const fields = [
+    ...new Set(error.issues.map((issue) => issue.path.join(".") || "body")),
+  ];
+  return apiError(
+    c,
+    422,
+    "validation_error",
+    `Invalid fields: ${fields.join(", ")}`,
+  );
 }
 
 function validId(c: Context): string | null {
@@ -32,9 +42,11 @@ function validId(c: Context): string | null {
   return z.uuid().safeParse(id).success ? id : null;
 }
 
-const notFound = (c: Context) => apiError(c, 404, "not_found", "Article not found");
+const notFound = (c: Context) =>
+  apiError(c, 404, "not_found", "Article not found");
 
-const slugTaken = (c: Context) => apiError(c, 409, "slug_taken", "Slug already exists");
+const slugTaken = (c: Context) =>
+  apiError(c, 409, "slug_taken", "Slug already exists");
 
 function toArticleValues(input: z.infer<typeof articleInputSchema>) {
   return {
@@ -50,7 +62,10 @@ function toArticleValues(input: z.infer<typeof articleInputSchema>) {
 function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; current && depth < 3; depth += 1) {
-    if (typeof current === "object" && (current as { code?: unknown }).code === "23505") {
+    if (
+      typeof current === "object" &&
+      (current as { code?: unknown }).code === "23505"
+    ) {
       return true;
     }
     current = (current as { cause?: unknown }).cause;
@@ -78,14 +93,24 @@ adminArticleRoutes.get("/", async (c) => {
     getDb().select({ value: count() }).from(articles).where(where),
   ]);
   const total = Number(totalRows[0]?.value ?? 0);
-  return ok({ items: rows, page, limit, total, totalPages: Math.ceil(total / limit) });
+  return ok({
+    items: rows,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
 });
 
 adminArticleRoutes.post("/", async (c) => {
-  const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = articleInputSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
   const values = toArticleValues(parsed.data);
-  const [{ value }] = await getDb().select({ value: max(articles.sortOrder) }).from(articles);
+  const [{ value }] = await getDb()
+    .select({ value: max(articles.sortOrder) })
+    .from(articles);
   try {
     const [row] = await getDb()
       .insert(articles)
@@ -120,7 +145,11 @@ adminArticleRoutes.put("/order", async (c) => {
 adminArticleRoutes.get("/:id", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const [row] = await getDb().select().from(articles).where(eq(articles.id, id)).limit(1);
+  const [row] = await getDb()
+    .select()
+    .from(articles)
+    .where(eq(articles.id, id))
+    .limit(1);
   if (!row) return notFound(c);
   return ok(row);
 });
@@ -128,7 +157,9 @@ adminArticleRoutes.get("/:id", async (c) => {
 adminArticleRoutes.put("/:id", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const parsed = articleInputSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = articleInputSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
   const values = {
     ...toArticleValues(parsed.data),
@@ -151,9 +182,15 @@ adminArticleRoutes.put("/:id", async (c) => {
 adminArticleRoutes.patch("/:id/status", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const parsed = contentStatusSchema.safeParse(await c.req.json().catch(() => null));
+  const parsed = contentStatusSchema.safeParse(
+    await c.req.json().catch(() => null),
+  );
   if (!parsed.success) return validationError(c, parsed.error);
-  const [existing] = await getDb().select().from(articles).where(eq(articles.id, id)).limit(1);
+  const [existing] = await getDb()
+    .select()
+    .from(articles)
+    .where(eq(articles.id, id))
+    .limit(1);
   if (!existing) return notFound(c);
   const publishedAt =
     parsed.data.status === "published" && !existing.publishedAt
@@ -171,7 +208,10 @@ adminArticleRoutes.patch("/:id/status", async (c) => {
 adminArticleRoutes.delete("/:id", async (c) => {
   const id = validId(c);
   if (!id) return notFound(c);
-  const [row] = await getDb().delete(articles).where(eq(articles.id, id)).returning();
+  const [row] = await getDb()
+    .delete(articles)
+    .where(eq(articles.id, id))
+    .returning();
   if (!row) return notFound(c);
   return c.body(null, 204);
 });

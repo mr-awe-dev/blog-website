@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as schema from "../../db/schema";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -12,9 +20,11 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
 
 vi.mock("../../auth/verify", () => ({ verifyToken: vi.fn() }));
@@ -56,7 +66,9 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
   };
 
   const getSubscribers = async (): Promise<SubscriberRow[]> => {
-    const res = await app.request("/api/admin/subscribers", { headers: authHeaders });
+    const res = await app.request("/api/admin/subscribers", {
+      headers: authHeaders,
+    });
     expect(res.status).toBe(200);
     return ((await res.json()) as { data: SubscriberRow[] }).data;
   };
@@ -88,21 +100,32 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
     mediaId = media.id;
     createdMediaIds.push(media.id);
 
-    await db.insert(schema.adminUsers).values({ userId: adminId }).onConflictDoNothing();
+    await db
+      .insert(schema.adminUsers)
+      .values({ userId: adminId })
+      .onConflictDoNothing();
   });
 
   afterAll(async () => {
     if (createdArticleIds.length > 0) {
-      await db.delete(schema.articles).where(inArray(schema.articles.id, createdArticleIds));
+      await db
+        .delete(schema.articles)
+        .where(inArray(schema.articles.id, createdArticleIds));
     }
     if (createdFaqIds.length > 0) {
-      await db.delete(schema.faqs).where(inArray(schema.faqs.id, createdFaqIds));
+      await db
+        .delete(schema.faqs)
+        .where(inArray(schema.faqs.id, createdFaqIds));
     }
     if (createdHeroSlideIds.length > 0) {
-      await db.delete(schema.heroSlides).where(inArray(schema.heroSlides.id, createdHeroSlideIds));
+      await db
+        .delete(schema.heroSlides)
+        .where(inArray(schema.heroSlides.id, createdHeroSlideIds));
     }
     if (createdPageIds.length > 0) {
-      await db.delete(schema.pages).where(inArray(schema.pages.id, createdPageIds));
+      await db
+        .delete(schema.pages)
+        .where(inArray(schema.pages.id, createdPageIds));
     }
     if (createdSubscriberIds.length > 0) {
       await db
@@ -110,9 +133,13 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
         .where(inArray(schema.newsletterSubscribers.id, createdSubscriberIds));
     }
     if (createdMediaIds.length > 0) {
-      await db.delete(schema.mediaAssets).where(inArray(schema.mediaAssets.id, createdMediaIds));
+      await db
+        .delete(schema.mediaAssets)
+        .where(inArray(schema.mediaAssets.id, createdMediaIds));
     }
-    await db.delete(schema.adminUsers).where(inArray(schema.adminUsers.userId, [adminId]));
+    await db
+      .delete(schema.adminUsers)
+      .where(inArray(schema.adminUsers.userId, [adminId]));
     await pool.end();
   });
 
@@ -120,51 +147,58 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
     vi.mocked(verifyToken).mockResolvedValue({ sub: adminId });
   });
 
-  it("counts content and subscribers from the real tables", { retry: 3, timeout: 20000 }, async () => {
-    const before = await getStats();
+  it(
+    "counts content and subscribers from the real tables",
+    { retry: 3, timeout: 20000 },
+    async () => {
+      const before = await getStats();
 
-    await insertArticle("published");
-    await insertArticle("published");
-    await insertArticle("draft");
-    const faqRows = await db
-      .insert(schema.faqs)
-      .values([
-        { question: "Pertanyaan satu?", answer: "Jawaban satu" },
-        { question: "Pertanyaan dua?", answer: "Jawaban dua" },
-      ])
-      .returning({ id: schema.faqs.id });
-    createdFaqIds.push(...faqRows.map((row) => row.id));
-    const heroRows = await db
-      .insert(schema.heroSlides)
-      .values([
-        { mediaId, alt: "Slide tampil", visible: true },
-        { mediaId, alt: "Slide sembunyi", visible: false },
-      ])
-      .returning({ id: schema.heroSlides.id });
-    createdHeroSlideIds.push(...heroRows.map((row) => row.id));
-    const pageRows = await db
-      .insert(schema.pages)
-      .values({ slug: `stats-${unique()}`, title: "Halaman stats" })
-      .returning({ id: schema.pages.id });
-    createdPageIds.push(...pageRows.map((row) => row.id));
-    const subscriberRows = await db
-      .insert(schema.newsletterSubscribers)
-      .values([{ email: `stats-a-${unique()}@example.com` }, { email: `stats-b-${unique()}@example.com` }])
-      .returning({ id: schema.newsletterSubscribers.id });
-    createdSubscriberIds.push(...subscriberRows.map((row) => row.id));
+      await insertArticle("published");
+      await insertArticle("published");
+      await insertArticle("draft");
+      const faqRows = await db
+        .insert(schema.faqs)
+        .values([
+          { question: "Pertanyaan satu?", answer: "Jawaban satu" },
+          { question: "Pertanyaan dua?", answer: "Jawaban dua" },
+        ])
+        .returning({ id: schema.faqs.id });
+      createdFaqIds.push(...faqRows.map((row) => row.id));
+      const heroRows = await db
+        .insert(schema.heroSlides)
+        .values([
+          { mediaId, alt: "Slide tampil", visible: true },
+          { mediaId, alt: "Slide sembunyi", visible: false },
+        ])
+        .returning({ id: schema.heroSlides.id });
+      createdHeroSlideIds.push(...heroRows.map((row) => row.id));
+      const pageRows = await db
+        .insert(schema.pages)
+        .values({ slug: `stats-${unique()}`, title: "Halaman stats" })
+        .returning({ id: schema.pages.id });
+      createdPageIds.push(...pageRows.map((row) => row.id));
+      const subscriberRows = await db
+        .insert(schema.newsletterSubscribers)
+        .values([
+          { email: `stats-a-${unique()}@example.com` },
+          { email: `stats-b-${unique()}@example.com` },
+        ])
+        .returning({ id: schema.newsletterSubscribers.id });
+      createdSubscriberIds.push(...subscriberRows.map((row) => row.id));
 
-    const after = await getStats();
+      const after = await getStats();
 
-    expect(after).toEqual({
-      articlesTotal: before.articlesTotal + 3,
-      articlesPublished: before.articlesPublished + 2,
-      articlesDraft: before.articlesDraft + 1,
-      faqsTotal: before.faqsTotal + 2,
-      heroSlidesActive: before.heroSlidesActive + 1,
-      pagesTotal: before.pagesTotal + 1,
-      subscribersTotal: before.subscribersTotal + 2,
-    });
-  });
+      expect(after).toEqual({
+        articlesTotal: before.articlesTotal + 3,
+        articlesPublished: before.articlesPublished + 2,
+        articlesDraft: before.articlesDraft + 1,
+        faqsTotal: before.faqsTotal + 2,
+        heroSlidesActive: before.heroSlidesActive + 1,
+        pagesTotal: before.pagesTotal + 1,
+        subscribersTotal: before.subscribersTotal + 2,
+      });
+    },
+  );
 
   it("lists the newest subscribers first, limited to 100", async () => {
     const base = Date.now();
@@ -174,7 +208,12 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
     );
     const rows = await db
       .insert(schema.newsletterSubscribers)
-      .values(emails.map((email, index) => ({ email, createdAt: new Date(base + index * 1000) })))
+      .values(
+        emails.map((email, index) => ({
+          email,
+          createdAt: new Date(base + index * 1000),
+        })),
+      )
       .returning({ id: schema.newsletterSubscribers.id });
     createdSubscriberIds.push(...rows.map((row) => row.id));
 
@@ -190,17 +229,23 @@ describe.skipIf(!testDatabaseUrl)("admin stats and subscribers", () => {
       emailPositions.slice().sort((a, b) => b - a),
     );
     expect(
-      subscribers.every((row) => Object.keys(row).sort().join(",") === "createdAt,email,id"),
+      subscribers.every(
+        (row) => Object.keys(row).sort().join(",") === "createdAt,email,id",
+      ),
     ).toBe(true);
   });
 
   it("requires authentication", async () => {
     const stats = await app.request("/api/admin/stats");
     expect(stats.status).toBe(401);
-    expect(await stats.json()).toMatchObject({ error: { code: "unauthorized" } });
+    expect(await stats.json()).toMatchObject({
+      error: { code: "unauthorized" },
+    });
 
     const subscribers = await app.request("/api/admin/subscribers");
     expect(subscribers.status).toBe(401);
-    expect(await subscribers.json()).toMatchObject({ error: { code: "unauthorized" } });
+    expect(await subscribers.json()).toMatchObject({
+      error: { code: "unauthorized" },
+    });
   });
 });

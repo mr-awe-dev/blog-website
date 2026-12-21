@@ -112,7 +112,9 @@ Builds** (integrasi Git di dashboard Cloudflare); job `deploy` di Actions hanya
 berjalan lewat `workflow_dispatch` sebagai fallback manual dan membutuhkan:
 
 - Secrets: `CLOUDFLARE_API_TOKEN` (token dengan izin Workers Editor / Workers
-  Scripts: Edit) dan `CLOUDFLARE_ACCOUNT_ID`.
+  Scripts: Edit), `CLOUDFLARE_ACCOUNT_ID`, dan `TEST_DATABASE_URL` (connection
+  string *unpooled* ke Neon branch `ci-test` - dipakai job verify untuk
+  menjalankan migrasi dan API tests yang sebelumnya di-skip).
 - Variables: `VITE_API_BASE_URL` dan `VITE_NEON_AUTH_URL` (nilai sama dengan
   `.env.local`, dipakai saat build).
 

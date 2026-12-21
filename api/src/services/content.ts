@@ -50,7 +50,10 @@ async function mediaKeysById(
   return new Map(rows.map((row) => [row.id, row.objectKey]));
 }
 
-function imageUrl(keys: Map<string, string>, mediaId: string | null): string | null {
+function imageUrl(
+  keys: Map<string, string>,
+  mediaId: string | null,
+): string | null {
   return mediaId ? mediaUrl(keys.get(mediaId)) : null;
 }
 
@@ -101,9 +104,17 @@ export async function getSiteContent(db: Db): Promise<PublicSiteContent> {
       .from(heroSlides)
       .where(eq(heroSlides.visible, true))
       .orderBy(asc(heroSlides.sortOrder)),
-    db.select().from(trendingSettings).where(eq(trendingSettings.id, 1)).limit(1),
+    db
+      .select()
+      .from(trendingSettings)
+      .where(eq(trendingSettings.id, 1))
+      .limit(1),
     db.select().from(faqSettings).where(eq(faqSettings.id, 1)).limit(1),
-    db.select().from(faqs).where(eq(faqs.enabled, true)).orderBy(asc(faqs.sortOrder)),
+    db
+      .select()
+      .from(faqs)
+      .where(eq(faqs.enabled, true))
+      .orderBy(asc(faqs.sortOrder)),
     db.select().from(footerSettings).where(eq(footerSettings.id, 1)).limit(1),
     db
       .select()
@@ -353,7 +364,10 @@ export async function listEnabledFaqs(db: Db): Promise<PublicFaqItem[]> {
   return toFaqItems(rows, keys);
 }
 
-export async function getPublishedPageBySlug(db: Db, slug: string): Promise<PublicPage | null> {
+export async function getPublishedPageBySlug(
+  db: Db,
+  slug: string,
+): Promise<PublicPage | null> {
   const [row] = await db
     .select({
       id: pages.id,
@@ -365,7 +379,13 @@ export async function getPublishedPageBySlug(db: Db, slug: string): Promise<Publ
       ogMediaId: pages.ogMediaId,
     })
     .from(pages)
-    .where(and(eq(pages.slug, slug), eq(pages.status, "published"), eq(pages.visible, true)))
+    .where(
+      and(
+        eq(pages.slug, slug),
+        eq(pages.status, "published"),
+        eq(pages.visible, true),
+      ),
+    )
     .limit(1);
   if (!row) return null;
 
@@ -382,6 +402,12 @@ export async function getPublishedPageBySlug(db: Db, slug: string): Promise<Publ
   };
 }
 
-export async function subscribeNewsletter(db: Db, email: string): Promise<void> {
-  await db.insert(newsletterSubscribers).values({ email }).onConflictDoNothing();
+export async function subscribeNewsletter(
+  db: Db,
+  email: string,
+): Promise<void> {
+  await db
+    .insert(newsletterSubscribers)
+    .values({ email })
+    .onConflictDoNothing();
 }

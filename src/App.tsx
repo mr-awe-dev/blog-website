@@ -195,30 +195,30 @@ function AdminRoutes() {
         <Routes>
           <Route path="login" element={<LoginPage />} />
           <Route path="setup" element={<SetupPage />} />
-        <Route
-          element={
-            <AdminGuard>
-              <AdminLayout />
-            </AdminGuard>
-          }
-        >
-          <Route index element={<DashboardPage />} />
-          <Route path="website" element={<WebsiteSettingsPage />} />
-          <Route path="navigation" element={<NavigationPage />} />
-          <Route path="hero" element={<HeroPage />} />
-          <Route path="articles" element={<ArticlesListPage />} />
-          <Route path="articles/new" element={<ArticleEditorPage />} />
-          <Route path="articles/:id" element={<ArticleEditorPage />} />
-          <Route path="pages" element={<PagesListPage />} />
-          <Route path="pages/new" element={<PageEditorPage />} />
-          <Route path="pages/:id" element={<PageEditorPage />} />
-          <Route path="faq" element={<FaqPage />} />
-          <Route path="footer" element={<FooterPage />} />
-          <Route path="media" element={<MediaPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+          <Route
+            element={
+              <AdminGuard>
+                <AdminLayout />
+              </AdminGuard>
+            }
+          >
+            <Route index element={<DashboardPage />} />
+            <Route path="website" element={<WebsiteSettingsPage />} />
+            <Route path="navigation" element={<NavigationPage />} />
+            <Route path="hero" element={<HeroPage />} />
+            <Route path="articles" element={<ArticlesListPage />} />
+            <Route path="articles/new" element={<ArticleEditorPage />} />
+            <Route path="articles/:id" element={<ArticleEditorPage />} />
+            <Route path="pages" element={<PagesListPage />} />
+            <Route path="pages/new" element={<PageEditorPage />} />
+            <Route path="pages/:id" element={<PageEditorPage />} />
+            <Route path="faq" element={<FaqPage />} />
+            <Route path="footer" element={<FooterPage />} />
+            <Route path="media" element={<MediaPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
       </ToastProvider>
     </ThemeProvider>
   );

@@ -141,7 +141,9 @@ export default function FaqPage() {
         setSettings(next);
         setBaseline(next);
         setItems(faqItems);
-        setMediaUrlById(new Map(media.map((item) => [item.id, item.publicUrl])));
+        setMediaUrlById(
+          new Map(media.map((item) => [item.id, item.publicUrl])),
+        );
       })
       .catch(() => {
         if (active) {
@@ -273,7 +275,9 @@ export default function FaqPage() {
         ),
       );
       toast.success(
-        nextEnabled ? "FAQ berhasil diaktifkan." : "FAQ berhasil dinonaktifkan.",
+        nextEnabled
+          ? "FAQ berhasil diaktifkan."
+          : "FAQ berhasil dinonaktifkan.",
       );
     } catch {
       toast.error("Gagal mengubah status FAQ. Coba lagi.");
@@ -354,9 +358,7 @@ export default function FaqPage() {
       {!isLoading && !loadError && (
         <div className="space-y-6">
           <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">
-              Pengaturan FAQ
-            </h2>
+            <h2 className="text-base font-semibold text-ink">Pengaturan FAQ</h2>
             <form
               className="mt-4 space-y-4"
               onSubmit={(event) => {
@@ -379,10 +381,7 @@ export default function FaqPage() {
                   }
                 />
               </FormField>
-              <FormField
-                label="Deskripsi Bagian FAQ"
-                htmlFor="faq-description"
-              >
+              <FormField label="Deskripsi Bagian FAQ" htmlFor="faq-description">
                 <textarea
                   id="faq-description"
                   rows={3}
@@ -416,9 +415,7 @@ export default function FaqPage() {
           <section className="rounded-2xl border border-line bg-surface p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-ink">
-                  Daftar FAQ
-                </h2>
+                <h2 className="text-base font-semibold text-ink">Daftar FAQ</h2>
                 <p className="mt-1 text-sm text-ink-secondary">
                   Urutan di sini menentukan urutan tampil di website.
                 </p>
@@ -532,10 +529,7 @@ export default function FaqPage() {
               </form>
             )}
 
-            <ul
-              aria-label="Daftar FAQ"
-              className="mt-4 divide-y divide-line"
-            >
+            <ul aria-label="Daftar FAQ" className="mt-4 divide-y divide-line">
               {items.length === 0 && (
                 <li className="py-6 text-center text-sm text-ink-secondary">
                   Belum ada FAQ.

@@ -6,11 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import {
-  createMemoryRouter,
-  Link,
-  RouterProvider,
-} from "react-router-dom";
+import { createMemoryRouter, Link, RouterProvider } from "react-router-dom";
 import { ToastProvider } from "../components/Toast";
 import WebsiteSettingsPage from "./WebsiteSettingsPage";
 
@@ -60,7 +56,8 @@ function mockApi(
     if (path === "/api/admin/settings/trending" && init?.method === "PUT") {
       return Promise.resolve(JSON.parse(String(init.body)));
     }
-    if (path === "/api/admin/settings/trending") return Promise.resolve(trending);
+    if (path === "/api/admin/settings/trending")
+      return Promise.resolve(trending);
     if (path === "/api/admin/media") return Promise.resolve(media);
     return Promise.reject(new Error(`Unexpected request: ${path}`));
   });

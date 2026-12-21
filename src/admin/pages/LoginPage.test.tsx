@@ -3,11 +3,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import LoginPage from "./LoginPage";
 
-const { signInEmailMock, getSessionMock, hydrateSessionMock } = vi.hoisted(() => ({
-  signInEmailMock: vi.fn(),
-  getSessionMock: vi.fn(),
-  hydrateSessionMock: vi.fn(),
-}));
+const { signInEmailMock, getSessionMock, hydrateSessionMock } = vi.hoisted(
+  () => ({
+    signInEmailMock: vi.fn(),
+    getSessionMock: vi.fn(),
+    hydrateSessionMock: vi.fn(),
+  }),
+);
 
 vi.mock("../../lib/auth-client", () => ({
   authClient: {
@@ -88,7 +90,9 @@ describe("LoginPage", () => {
     renderPage();
     fillAndSubmit();
 
-    expect(await screen.findByText("Email atau password salah")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Email atau password salah"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Dashboard admin")).not.toBeInTheDocument();
   });
 

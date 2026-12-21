@@ -3,7 +3,15 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import * as schema from "../../db/schema";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -13,9 +21,11 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
 
 vi.mock("../../auth/verify", () => ({ verifyToken: vi.fn() }));
@@ -96,7 +106,11 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
   type SingletonTable = PgTable & { id: PgColumn };
 
   async function preserve(table: SingletonTable) {
-    const [original] = await db.select().from(table).where(eq(table.id, 1)).limit(1);
+    const [original] = await db
+      .select()
+      .from(table)
+      .where(eq(table.id, 1))
+      .limit(1);
     const row = original as Record<string, unknown> | undefined;
     cleanups.push(async () => {
       if (row) {
@@ -112,7 +126,11 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
 
   const adminHeaders = { Authorization: "Bearer admin-token" };
 
-  const put = (path: string, body: unknown, headers: Record<string, string> = adminHeaders) =>
+  const put = (
+    path: string,
+    body: unknown,
+    headers: Record<string, string> = adminHeaders,
+  ) =>
     app.request(`/api/admin/settings/${path}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...headers },
@@ -129,12 +147,17 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
     await preserve(schema.trendingSettings);
     await preserve(schema.faqSettings);
     await preserve(schema.footerSettings);
-    await db.insert(schema.adminUsers).values({ userId: adminId }).onConflictDoNothing();
+    await db
+      .insert(schema.adminUsers)
+      .values({ userId: adminId })
+      .onConflictDoNothing();
   });
 
   afterAll(async () => {
     for (const cleanup of cleanups.reverse()) await cleanup();
-    await db.delete(schema.adminUsers).where(eq(schema.adminUsers.userId, adminId));
+    await db
+      .delete(schema.adminUsers)
+      .where(eq(schema.adminUsers.userId, adminId));
     await pool.end();
   });
 
@@ -146,12 +169,16 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
     it(`PUT then GET round-trips the ${path} singleton`, async () => {
       const putRes = await put(path, payload);
       expect(putRes.status).toBe(200);
-      const putBody = (await putRes.json()) as { data: Record<string, unknown> };
+      const putBody = (await putRes.json()) as {
+        data: Record<string, unknown>;
+      };
       expect(putBody.data).toMatchObject({ ...payload, id: 1 });
 
       const getRes = await get(path);
       expect(getRes.status).toBe(200);
-      const getBody = (await getRes.json()) as { data: Record<string, unknown> };
+      const getBody = (await getRes.json()) as {
+        data: Record<string, unknown>;
+      };
       expect(getBody.data).toMatchObject(payload);
       expect(getBody.data.id).toBe(1);
     });
@@ -159,10 +186,18 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
 
   it("overwrites the singleton on a second PUT", async () => {
     await put("trending", trendingPayload);
-    const res = await put("trending", { ...trendingPayload, heading: "Trending baru", displayLimit: 9 });
+    const res = await put("trending", {
+      ...trendingPayload,
+      heading: "Trending baru",
+      displayLimit: 9,
+    });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { data: Record<string, unknown> };
-    expect(body.data).toMatchObject({ heading: "Trending baru", displayLimit: 9, id: 1 });
+    expect(body.data).toMatchObject({
+      heading: "Trending baru",
+      displayLimit: 9,
+      id: 1,
+    });
 
     const rows = await db.select().from(schema.trendingSettings);
     expect(rows).toHaveLength(1);
@@ -171,7 +206,9 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
   it("rejects an invalid hero intervalMs with 422", async () => {
     const res = await put("hero", { ...heroPayload, intervalMs: -1 });
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: { code: string; message: string } };
+    const body = (await res.json()) as {
+      error: { code: string; message: string };
+    };
     expect(body.error.code).toBe("validation_error");
     expect(body.error.message).toContain("intervalMs");
     expect(body.error.message).not.toContain("-1");
@@ -182,7 +219,9 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
     delete withoutSiteName.siteName;
     const res = await put("site", withoutSiteName);
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: { code: string; message: string } };
+    const body = (await res.json()) as {
+      error: { code: string; message: string };
+    };
     expect(body.error.code).toBe("validation_error");
     expect(body.error.message).toContain("siteName");
   });
@@ -205,7 +244,9 @@ describe.skipIf(!testDatabaseUrl)("admin settings endpoints", () => {
 
   it("rejects a valid token that is not an admin with 403", async () => {
     vi.mocked(verifyToken).mockResolvedValue({ sub: "stranger" });
-    const res = await put("site", sitePayload, { Authorization: "Bearer stranger-token" });
+    const res = await put("site", sitePayload, {
+      Authorization: "Bearer stranger-token",
+    });
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ error: { code: "forbidden" } });
   });

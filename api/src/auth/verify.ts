@@ -25,12 +25,12 @@ export function allowedIssuers(baseUrl: string): string[] {
 }
 
 export function isAllowedIssuer(issuer: unknown, baseUrl: string): boolean {
-  return (
-    typeof issuer === "string" && allowedIssuers(baseUrl).includes(issuer)
-  );
+  return typeof issuer === "string" && allowedIssuers(baseUrl).includes(issuer);
 }
 
-export async function verifyToken(token: string): Promise<{ sub: string } | null> {
+export async function verifyToken(
+  token: string,
+): Promise<{ sub: string } | null> {
   const env = getEnv();
   try {
     const { payload } = await jwtVerify(token, getJwks(env.NEON_AUTH_JWKS_URL));

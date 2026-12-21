@@ -71,7 +71,10 @@ export default function AdminTopbar({
       <div className="flex items-center gap-2 sm:gap-3">
         <ThemeSwitcher />
 
-        <span aria-hidden="true" className="hidden h-6 border-l border-line sm:block" />
+        <span
+          aria-hidden="true"
+          className="hidden h-6 border-l border-line sm:block"
+        />
 
         <div ref={userMenuRef} className="relative">
           <button

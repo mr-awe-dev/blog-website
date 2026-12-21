@@ -24,9 +24,7 @@ function ForbiddenScreen({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-page p-4">
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-card">
-        <h1 className="text-lg font-semibold text-ink">
-          Akun ini bukan admin
-        </h1>
+        <h1 className="text-lg font-semibold text-ink">Akun ini bukan admin</h1>
         <p className="mt-2 text-sm text-ink-secondary">
           Akun Anda tidak memiliki akses ke dashboard admin. Hubungi
           administrator bila Anda merasa ini sebuah kesalahan.
@@ -122,7 +120,8 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
 
   if (isPending) return <LoadingScreen />;
   if (!hasSession) return <Navigate to="/admin/login" replace />;
-  if (check === "forbidden") return <ForbiddenScreen onSignOut={handleSignOut} />;
+  if (check === "forbidden")
+    return <ForbiddenScreen onSignOut={handleSignOut} />;
   if (check === "error") return <ErrorScreen onSignOut={handleSignOut} />;
   if (check !== "admin") return <LoadingScreen />;
   return <>{children}</>;

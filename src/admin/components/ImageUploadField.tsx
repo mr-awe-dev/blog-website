@@ -61,7 +61,9 @@ export default function ImageUploadField({
             className="h-40 w-full object-cover"
           />
           <div className="flex items-center justify-between gap-2 bg-surface px-3 py-2">
-            <span className="truncate text-xs text-ink-secondary">{value.url}</span>
+            <span className="truncate text-xs text-ink-secondary">
+              {value.url}
+            </span>
             <button
               type="button"
               onClick={() => onChange(null)}

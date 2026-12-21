@@ -122,7 +122,9 @@ describe("HeroPage", () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByRole("button", { name: "Tambah slide" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Tambah slide" }),
+    );
     fireEvent.change(screen.getByLabelText("Teks Alternatif"), {
       target: { value: "Slide baru" },
     });

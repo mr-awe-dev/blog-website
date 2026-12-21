@@ -26,7 +26,12 @@ publicRoutes.get("/site", async () => ok(await getSiteContent(getDb())));
 publicRoutes.get("/articles", async (c) => {
   const parsed = articlesQuerySchema.safeParse(c.req.query());
   if (!parsed.success) {
-    return apiError(c, 422, "validation_error", "Invalid pagination parameters");
+    return apiError(
+      c,
+      422,
+      "validation_error",
+      "Invalid pagination parameters",
+    );
   }
   return ok(
     await listPublishedArticles(getDb(), parsed.data.page, parsed.data.limit, {
@@ -52,7 +57,8 @@ publicRoutes.get("/pages/:slug", async (c) => {
 publicRoutes.post("/newsletter", async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = newsletterBodySchema.safeParse(body);
-  if (!parsed.success) return apiError(c, 422, "validation_error", "Invalid email address");
+  if (!parsed.success)
+    return apiError(c, 422, "validation_error", "Invalid email address");
   await subscribeNewsletter(getDb(), parsed.data.email);
   return c.json({ data: { subscribed: true } }, 201);
 });

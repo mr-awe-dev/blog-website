@@ -142,7 +142,8 @@ export default function HeroPage() {
   const [pendingDelete, setPendingDelete] = useState<HeroSlideDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isDirty = !isLoading && JSON.stringify(form) !== JSON.stringify(baseline);
+  const isDirty =
+    !isLoading && JSON.stringify(form) !== JSON.stringify(baseline);
 
   const handleBeforeUnload = useCallback(
     (event: BeforeUnloadEvent) => {
@@ -171,7 +172,9 @@ export default function HeroPage() {
         setForm(next);
         setBaseline(next);
         setSlides(slideRows);
-        setMediaUrlById(new Map(media.map((item) => [item.id, item.publicUrl])));
+        setMediaUrlById(
+          new Map(media.map((item) => [item.id, item.publicUrl])),
+        );
       })
       .catch(() => {
         if (active) {
@@ -227,7 +230,10 @@ export default function HeroPage() {
       id: slide.id,
       draft: {
         image: slide.mediaId
-          ? { mediaId: slide.mediaId, url: mediaUrlById.get(slide.mediaId) ?? "" }
+          ? {
+              mediaId: slide.mediaId,
+              url: mediaUrlById.get(slide.mediaId) ?? "",
+            }
           : null,
         alt: slide.alt,
         visible: slide.visible,
@@ -256,7 +262,11 @@ export default function HeroPage() {
       if (id) {
         const saved = await adminFetch<HeroSlideDto>(
           `/api/admin/hero-slides/${id}`,
-          { method: "PUT", headers: jsonHeaders, body: JSON.stringify(payload) },
+          {
+            method: "PUT",
+            headers: jsonHeaders,
+            body: JSON.stringify(payload),
+          },
         );
         setSlides((current) =>
           current.map((slide) => (slide.id === id ? saved : slide)),
@@ -265,7 +275,11 @@ export default function HeroPage() {
       } else {
         const created = await adminFetch<HeroSlideDto>(
           "/api/admin/hero-slides",
-          { method: "POST", headers: jsonHeaders, body: JSON.stringify(payload) },
+          {
+            method: "POST",
+            headers: jsonHeaders,
+            body: JSON.stringify(payload),
+          },
         );
         setSlides((current) => [...current, created]);
         toast.success("Slide berhasil ditambahkan.");
@@ -467,9 +481,7 @@ export default function HeroPage() {
           <section className="rounded-2xl border border-line bg-surface p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-ink">
-                  Slide Hero
-                </h2>
+                <h2 className="text-base font-semibold text-ink">Slide Hero</h2>
                 <p className="mt-1 text-sm text-ink-secondary">
                   Gambar yang bergantian tampil di bagian hero.
                 </p>

@@ -21,9 +21,9 @@ describe("issuer validation", () => {
     const issuers = allowedIssuers(`${BASE_URL}/`);
     expect(issuers).toContain("https://example.neon.tech/auth");
     expect(issuers).not.toContain("https://example.neon.tech/auth/");
-    expect(isAllowedIssuer("https://example.neon.tech/auth", `${BASE_URL}/`)).toBe(
-      true,
-    );
+    expect(
+      isAllowedIssuer("https://example.neon.tech/auth", `${BASE_URL}/`),
+    ).toBe(true);
   });
 
   it("rejects other issuers and non-string claims", () => {

@@ -17,7 +17,11 @@ describe("AdminSidebar", () => {
   it("renders the ten menu items in the specified order", () => {
     renderSidebar();
     const nav = screen.getByRole("navigation", { name: /menu admin/i });
-    expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual([
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual([
       "Dashboard",
       "Website",
       "Navigasi",

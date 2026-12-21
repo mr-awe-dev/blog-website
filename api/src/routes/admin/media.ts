@@ -3,7 +3,14 @@ import { desc, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { getDb } from "../../db/client";
-import { articles, faqs, heroSlides, mediaAssets, pages, siteSettings } from "../../db/schema";
+import {
+  articles,
+  faqs,
+  heroSlides,
+  mediaAssets,
+  pages,
+  siteSettings,
+} from "../../db/schema";
 import { getEnv } from "../../env";
 import { apiError, ok } from "../../lib/http";
 import { requireAdmin, type AdminEnv } from "../../middleware/require-admin";
@@ -28,8 +35,15 @@ function getStorage(): StorageService {
 }
 
 function validationError(c: Context, error: z.ZodError): Response {
-  const fields = [...new Set(error.issues.map((issue) => issue.path.join(".") || "body"))];
-  return apiError(c, 422, "validation_error", `Invalid fields: ${fields.join(", ")}`);
+  const fields = [
+    ...new Set(error.issues.map((issue) => issue.path.join(".") || "body")),
+  ];
+  return apiError(
+    c,
+    422,
+    "validation_error",
+    `Invalid fields: ${fields.join(", ")}`,
+  );
 }
 
 function validId(c: Context): string | null {
@@ -37,14 +51,19 @@ function validId(c: Context): string | null {
   return z.uuid().safeParse(id).success ? id : null;
 }
 
-const notFound = (c: Context) => apiError(c, 404, "not_found", "Media not found");
+const notFound = (c: Context) =>
+  apiError(c, 404, "not_found", "Media not found");
 
-const inUse = (c: Context) => apiError(c, 409, "media_in_use", "Media is still used by content");
+const inUse = (c: Context) =>
+  apiError(c, 409, "media_in_use", "Media is still used by content");
 
 function isForeignKeyViolation(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; current && depth < 3; depth += 1) {
-    if (typeof current === "object" && (current as { code?: unknown }).code === "23503") {
+    if (
+      typeof current === "object" &&
+      (current as { code?: unknown }).code === "23503"
+    ) {
       return true;
     }
     current = (current as { cause?: unknown }).cause;
@@ -72,7 +91,9 @@ async function referencedMediaIds(): Promise<Set<string>> {
   return ids;
 }
 
-const listQuerySchema = z.object({ usage: z.enum(["all", "unused"]).default("all") });
+const listQuerySchema = z.object({
+  usage: z.enum(["all", "unused"]).default("all"),
+});
 
 const altSchema = z.object({ alt: z.string() });
 
@@ -87,10 +108,14 @@ adminMediaRoutes.get("/", async (c) => {
     .select()
     .from(mediaAssets)
     .orderBy(desc(mediaAssets.createdAt), desc(mediaAssets.id));
-  const referenced = parsed.data.usage === "unused" ? await referencedMediaIds() : null;
-  const items = (referenced ? rows.filter((row) => !referenced.has(row.id)) : rows).map(
-    (row) => ({ ...row, publicUrl: getStorage().publicUrl(row.objectKey) }),
-  );
+  const referenced =
+    parsed.data.usage === "unused" ? await referencedMediaIds() : null;
+  const items = (
+    referenced ? rows.filter((row) => !referenced.has(row.id)) : rows
+  ).map((row) => ({
+    ...row,
+    publicUrl: getStorage().publicUrl(row.objectKey),
+  }));
   return ok(items);
 });
 
@@ -168,7 +193,10 @@ adminMediaRoutes.delete("/:id", async (c) => {
   if ((await referencedMediaIds()).has(id)) return inUse(c);
   let row: typeof mediaAssets.$inferSelect | undefined;
   try {
-    [row] = await getDb().delete(mediaAssets).where(eq(mediaAssets.id, id)).returning();
+    [row] = await getDb()
+      .delete(mediaAssets)
+      .where(eq(mediaAssets.id, id))
+      .returning();
   } catch (error) {
     if (isForeignKeyViolation(error)) return inUse(c);
     throw error;

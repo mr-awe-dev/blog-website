@@ -34,7 +34,8 @@ const fake = vi.hoisted(() => {
     if (Array.isArray(record.queryChunks)) {
       return record.queryChunks.map(chunkText).join("");
     }
-    if (Array.isArray(record.value)) return record.value.map(chunkText).join("");
+    if (Array.isArray(record.value))
+      return record.value.map(chunkText).join("");
     return typeof record.value === "string" ? record.value : "";
   }
 
@@ -63,12 +64,18 @@ const fake = vi.hoisted(() => {
     const isCountExpression = (expression: unknown) =>
       isSqlChunk(expression) && chunkText(expression).includes("count(");
 
-    const project = (fields: Record<string, unknown>, row: Row | undefined, total: number) => {
+    const project = (
+      fields: Record<string, unknown>,
+      row: Row | undefined,
+      total: number,
+    ) => {
       const result: Row = {};
       for (const [key, expression] of Object.entries(fields)) {
         if (isSqlChunk(expression)) {
           if (!isCountExpression(expression)) {
-            throw new Error(`fake db: unsupported expression "${chunkText(expression)}"`);
+            throw new Error(
+              `fake db: unsupported expression "${chunkText(expression)}"`,
+            );
           }
           result[key] = String(total);
         } else {
@@ -90,7 +97,9 @@ const fake = vi.hoisted(() => {
         condition === undefined
           ? rows()
           : rows().filter((row) =>
-              extractParamValues(condition).every((value) => row.user_id === value),
+              extractParamValues(condition).every(
+                (value) => row.user_id === value,
+              ),
             );
       if (Object.values(fields).some(isCountExpression)) {
         return [project(fields, undefined, matched.length)];
@@ -103,7 +112,8 @@ const fake = vi.hoisted(() => {
       from: (table: unknown): FakeQuery => {
         const build = (condition?: unknown): FakeQuery => ({
           where: (next: unknown) => build(next),
-          limit: (limit: number) => Promise.resolve(runSelect(fields, table, condition, limit)),
+          limit: (limit: number) =>
+            Promise.resolve(runSelect(fields, table, condition, limit)),
           then: (resolve?, reject?) =>
             Promise.resolve()
               .then(() => runSelect(fields, table, condition))
@@ -117,7 +127,9 @@ const fake = vi.hoisted(() => {
       values: (values: Record<string, unknown>) => {
         const record: Row = {};
         for (const [key, value] of Object.entries(values)) {
-          const column = (table as Record<string, { name: string } | undefined>)[key];
+          const column = (
+            table as Record<string, { name: string } | undefined>
+          )[key];
           record[column?.name ?? key] = value;
         }
         adminIds.add(String(record.user_id));
@@ -127,15 +139,19 @@ const fake = vi.hoisted(() => {
     });
 
     const execute = (query: unknown) => {
-      events.push(chunkText(query).includes("pg_advisory_xact_lock") ? "lock" : "execute");
+      events.push(
+        chunkText(query).includes("pg_advisory_xact_lock") ? "lock" : "execute",
+      );
       return Promise.resolve([]);
     };
 
-    const transaction = async <T>(callback: (tx: {
-      select: typeof select;
-      insert: typeof insert;
-      execute: typeof execute;
-    }) => Promise<T>): Promise<T> => {
+    const transaction = async <T>(
+      callback: (tx: {
+        select: typeof select;
+        insert: typeof insert;
+        execute: typeof execute;
+      }) => Promise<T>,
+    ): Promise<T> => {
       events.push("begin");
       const snapshot = new Set(adminIds);
       try {
@@ -173,7 +189,10 @@ beforeEach(() => {
   vi.mocked(verifyToken).mockReset();
   vi.stubEnv("DATABASE_URL", "postgres://test:test@localhost:5432/test");
   vi.stubEnv("NEON_AUTH_BASE_URL", "http://localhost:3000/auth");
-  vi.stubEnv("NEON_AUTH_JWKS_URL", "http://localhost:3000/auth/.well-known/jwks.json");
+  vi.stubEnv(
+    "NEON_AUTH_JWKS_URL",
+    "http://localhost:3000/auth/.well-known/jwks.json",
+  );
   resetEnvCache();
 });
 
@@ -191,7 +210,9 @@ describe("GET /api/admin/me", () => {
 
   it("returns 401 when the token is invalid", async () => {
     vi.mocked(verifyToken).mockResolvedValue(null);
-    const res = await app.request("/api/admin/me", { headers: bearer("bad-token") });
+    const res = await app.request("/api/admin/me", {
+      headers: bearer("bad-token"),
+    });
     expect(res.status).toBe(401);
     expect(await res.json()).toMatchObject({ error: { code: "unauthorized" } });
   });
@@ -199,7 +220,9 @@ describe("GET /api/admin/me", () => {
   it("returns 403 for a valid token that is not an admin", async () => {
     vi.mocked(verifyToken).mockResolvedValue({ sub: "u2" });
     fake.adminIds.add("u1");
-    const res = await app.request("/api/admin/me", { headers: bearer("valid-token") });
+    const res = await app.request("/api/admin/me", {
+      headers: bearer("valid-token"),
+    });
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ error: { code: "forbidden" } });
   });
@@ -207,7 +230,9 @@ describe("GET /api/admin/me", () => {
   it("returns the user id for an admin token", async () => {
     vi.mocked(verifyToken).mockResolvedValue({ sub: "u1" });
     fake.adminIds.add("u1");
-    const res = await app.request("/api/admin/me", { headers: bearer("valid-token") });
+    const res = await app.request("/api/admin/me", {
+      headers: bearer("valid-token"),
+    });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ data: { userId: "u1" } });
   });
@@ -243,7 +268,13 @@ describe("POST /api/admin/bootstrap", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ data: { promoted: true } });
     expect(fake.adminIds.has("u1")).toBe(true);
-    expect(fake.events).toEqual(["begin", "lock", "select", "insert", "commit"]);
+    expect(fake.events).toEqual([
+      "begin",
+      "lock",
+      "select",
+      "insert",
+      "commit",
+    ]);
   });
 
   it("returns 409 when an admin already exists and does not add another", async () => {
@@ -254,7 +285,9 @@ describe("POST /api/admin/bootstrap", () => {
       headers: bearer("valid-token"),
     });
     expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({ error: { code: "already_initialized" } });
+    expect(await res.json()).toMatchObject({
+      error: { code: "already_initialized" },
+    });
     expect(fake.adminIds.has("u2")).toBe(false);
     expect(fake.events).toEqual(["begin", "lock", "select", "commit"]);
   });

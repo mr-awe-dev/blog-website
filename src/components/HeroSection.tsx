@@ -289,11 +289,21 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
           >
             {isPaused ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
                 <path d="M8 5v14l11-7z" />
               </svg>
             ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
                 <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
               </svg>
             )}

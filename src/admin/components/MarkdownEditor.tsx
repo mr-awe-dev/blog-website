@@ -68,7 +68,9 @@ export default function MarkdownEditor({
           {value.trim() ? (
             <ReactMarkdown>{value}</ReactMarkdown>
           ) : (
-            <p className="text-ink-muted">Belum ada konten untuk dipratinjau.</p>
+            <p className="text-ink-muted">
+              Belum ada konten untuk dipratinjau.
+            </p>
           )}
         </div>
       )}

@@ -1,9 +1,5 @@
 export type ImageMimeType =
-  | "image/jpeg"
-  | "image/png"
-  | "image/webp"
-  | "image/avif"
-  | "image/gif";
+  "image/jpeg" | "image/png" | "image/webp" | "image/avif" | "image/gif";
 
 const JPEG = [0xff, 0xd8, 0xff];
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -13,7 +9,11 @@ const WEBP = [0x57, 0x45, 0x42, 0x50];
 const FTYP = [0x66, 0x74, 0x79, 0x70];
 const AVIF = [0x61, 0x76, 0x69, 0x66];
 
-function matches(buf: Uint8Array, offset: number, signature: number[]): boolean {
+function matches(
+  buf: Uint8Array,
+  offset: number,
+  signature: number[],
+): boolean {
   if (buf.length < offset + signature.length) return false;
   return signature.every((byte, index) => buf[offset + index] === byte);
 }

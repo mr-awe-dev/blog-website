@@ -458,7 +458,10 @@ export default function NavigationPage() {
               </form>
             )}
 
-            <ul aria-label="Item navigasi" className="mt-4 divide-y divide-line">
+            <ul
+              aria-label="Item navigasi"
+              className="mt-4 divide-y divide-line"
+            >
               {items.length === 0 && (
                 <li className="py-6 text-center text-sm text-ink-secondary">
                   Belum ada item navigasi.

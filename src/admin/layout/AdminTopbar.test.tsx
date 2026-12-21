@@ -30,7 +30,9 @@ describe("AdminTopbar", () => {
   it("opens the user menu and signs out from it", () => {
     const { onSignOut } = renderTopbar();
     fireEvent.click(screen.getByRole("button", { name: /menu pengguna/i }));
-    expect(screen.getAllByText("yandiaawe@gmail.com").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("yandiaawe@gmail.com").length).toBeGreaterThan(
+      0,
+    );
     fireEvent.click(screen.getByRole("menuitem", { name: /keluar/i }));
     expect(onSignOut).toHaveBeenCalled();
   });

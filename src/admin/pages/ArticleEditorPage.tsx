@@ -456,9 +456,7 @@ export default function ArticleEditorPage() {
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">
-              Publikasi
-            </h2>
+            <h2 className="text-base font-semibold text-ink">Publikasi</h2>
             <div className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Status" htmlFor="article-status">

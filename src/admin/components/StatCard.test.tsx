@@ -22,9 +22,14 @@ describe("StatCard", () => {
 
   it("omits the detail line when there is no real data for it", () => {
     render(
-      <StatCard label="FAQ" value={5} icon={FileText} tone="orange" history={[1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5]} />,
+      <StatCard
+        label="FAQ"
+        value={5}
+        icon={FileText}
+        tone="orange"
+        history={[1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5]}
+      />,
     );
     expect(screen.queryByText(/bulan lalu/)).not.toBeInTheDocument();
   });
 });
-

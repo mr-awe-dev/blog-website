@@ -374,9 +374,7 @@ export default function PageEditorPage() {
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="text-base font-semibold text-ink">
-              Publikasi
-            </h2>
+            <h2 className="text-base font-semibold text-ink">Publikasi</h2>
             <div className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Status" htmlFor="page-status">

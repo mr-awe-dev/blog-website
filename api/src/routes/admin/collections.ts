@@ -24,7 +24,10 @@ import {
   socialLinkSchema,
   visibleStatusSchema,
 } from "../../schemas";
-import { ReorderMismatchError, reorderCollection } from "../../services/reorder";
+import {
+  ReorderMismatchError,
+  reorderCollection,
+} from "../../services/reorder";
 
 type CollectionTable = PgTable & {
   id: PgColumn;
@@ -40,8 +43,15 @@ type CollectionConfig = {
 };
 
 function validationError(c: Context, error: z.ZodError): Response {
-  const fields = [...new Set(error.issues.map((issue) => issue.path.join(".") || "body"))];
-  return apiError(c, 422, "validation_error", `Invalid fields: ${fields.join(", ")}`);
+  const fields = [
+    ...new Set(error.issues.map((issue) => issue.path.join(".") || "body")),
+  ];
+  return apiError(
+    c,
+    422,
+    "validation_error",
+    `Invalid fields: ${fields.join(", ")}`,
+  );
 }
 
 function validId(c: Context): string | null {
@@ -49,9 +59,14 @@ function validId(c: Context): string | null {
   return z.uuid().safeParse(id).success ? id : null;
 }
 
-const notFound = (c: Context) => apiError(c, 404, "not_found", "Item not found");
+const notFound = (c: Context) =>
+  apiError(c, 404, "not_found", "Item not found");
 
-function registerCollection(router: Hono<AdminEnv>, path: string, config: CollectionConfig) {
+function registerCollection(
+  router: Hono<AdminEnv>,
+  path: string,
+  config: CollectionConfig,
+) {
   const { table, schema, statusSchema } = config;
 
   router.get(`/${path}`, async () => {
@@ -76,7 +91,9 @@ function registerCollection(router: Hono<AdminEnv>, path: string, config: Collec
   });
 
   router.put(`/${path}/order`, async (c) => {
-    const parsed = reorderSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = reorderSchema.safeParse(
+      await c.req.json().catch(() => null),
+    );
     if (!parsed.success) return validationError(c, parsed.error);
     try {
       await reorderCollection(getDb(), table, parsed.data.ids);
@@ -112,7 +129,9 @@ function registerCollection(router: Hono<AdminEnv>, path: string, config: Collec
     router.patch(`/${path}/:id/status`, async (c) => {
       const id = validId(c);
       if (!id) return notFound(c);
-      const parsed = statusSchema.safeParse(await c.req.json().catch(() => null));
+      const parsed = statusSchema.safeParse(
+        await c.req.json().catch(() => null),
+      );
       if (!parsed.success) return validationError(c, parsed.error);
       const [row] = await getDb()
         .update(table)
@@ -127,7 +146,10 @@ function registerCollection(router: Hono<AdminEnv>, path: string, config: Collec
   router.delete(`/${path}/:id`, async (c) => {
     const id = validId(c);
     if (!id) return notFound(c);
-    const [row] = await getDb().delete(table).where(eq(table.id, id)).returning();
+    const [row] = await getDb()
+      .delete(table)
+      .where(eq(table.id, id))
+      .returning();
     if (!row) return notFound(c);
     return c.body(null, 204);
   });

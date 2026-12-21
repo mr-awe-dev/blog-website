@@ -12,11 +12,14 @@ if (testDatabaseUrl) {
 } else if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 }
-if (!process.env.NEON_AUTH_BASE_URL) process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
+if (!process.env.NEON_AUTH_BASE_URL)
+  process.env.NEON_AUTH_BASE_URL = "http://localhost:3000/auth";
 if (!process.env.NEON_AUTH_JWKS_URL) {
-  process.env.NEON_AUTH_JWKS_URL = "http://localhost:3000/auth/.well-known/jwks.json";
+  process.env.NEON_AUTH_JWKS_URL =
+    "http://localhost:3000/auth/.well-known/jwks.json";
 }
-if (!process.env.AWS_ENDPOINT_URL_S3) process.env.AWS_ENDPOINT_URL_S3 = "http://localhost:9000";
+if (!process.env.AWS_ENDPOINT_URL_S3)
+  process.env.AWS_ENDPOINT_URL_S3 = "http://localhost:9000";
 if (!process.env.MEDIA_BUCKET) process.env.MEDIA_BUCKET = "media";
 
 const { default: app } = await import("../index");
@@ -120,14 +123,31 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
       ])
       .returning({ id: schema.articles.id, slug: schema.articles.slug });
     articleIds.push(...insertedArticles.map((row) => row.id));
-    publishedArticleId = insertedArticles.find((row) => row.slug === publishedSlug)!.id;
+    publishedArticleId = insertedArticles.find(
+      (row) => row.slug === publishedSlug,
+    )!.id;
 
     const insertedFaqs = await db
       .insert(schema.faqs)
       .values([
-        { question: enabledFaqLate, answer: "Late answer", sortOrder: 2, enabled: true },
-        { question: enabledFaqEarly, answer: "Early answer", sortOrder: 1, enabled: true },
-        { question: disabledFaq, answer: "Disabled answer", sortOrder: 0, enabled: false },
+        {
+          question: enabledFaqLate,
+          answer: "Late answer",
+          sortOrder: 2,
+          enabled: true,
+        },
+        {
+          question: enabledFaqEarly,
+          answer: "Early answer",
+          sortOrder: 1,
+          enabled: true,
+        },
+        {
+          question: disabledFaq,
+          answer: "Disabled answer",
+          sortOrder: 0,
+          enabled: false,
+        },
       ])
       .returning({ id: schema.faqs.id });
     faqIds.push(...insertedFaqs.map((row) => row.id));
@@ -135,7 +155,12 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
     const insertedPages = await db
       .insert(schema.pages)
       .values([
-        { slug: draftPageSlug, title: "Draft page", bodyMd: "Draft page body", status: "draft" },
+        {
+          slug: draftPageSlug,
+          title: "Draft page",
+          bodyMd: "Draft page body",
+          status: "draft",
+        },
         {
           slug: publishedPageSlug,
           title: "Published page",
@@ -156,10 +181,18 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
         .delete(schema.newsletterSubscribers)
         .where(eq(schema.newsletterSubscribers.email, subscriberEmail));
     }
-    if (articleIds.length) await db.delete(schema.articles).where(inArray(schema.articles.id, articleIds));
-    if (faqIds.length) await db.delete(schema.faqs).where(inArray(schema.faqs.id, faqIds));
-    if (pageIds.length) await db.delete(schema.pages).where(inArray(schema.pages.id, pageIds));
-    if (mediaIds.length) await db.delete(schema.mediaAssets).where(inArray(schema.mediaAssets.id, mediaIds));
+    if (articleIds.length)
+      await db
+        .delete(schema.articles)
+        .where(inArray(schema.articles.id, articleIds));
+    if (faqIds.length)
+      await db.delete(schema.faqs).where(inArray(schema.faqs.id, faqIds));
+    if (pageIds.length)
+      await db.delete(schema.pages).where(inArray(schema.pages.id, pageIds));
+    if (mediaIds.length)
+      await db
+        .delete(schema.mediaAssets)
+        .where(inArray(schema.mediaAssets.id, mediaIds));
     await pool.end();
   });
 
@@ -186,7 +219,9 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
       expect(slugs).not.toContain(draftSlug);
       expect(slugs).not.toContain(hiddenSlug);
 
-      const summary = body.data.items.find((item) => item.slug === publishedSlug);
+      const summary = body.data.items.find(
+        (item) => item.slug === publishedSlug,
+      );
       expect(summary).toEqual({
         id: publishedArticleId,
         slug: publishedSlug,
@@ -204,7 +239,9 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
     it("defaults to page 1 and limit 9", async () => {
       const res = await app.request("/api/public/articles");
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { data: { page: number; limit: number; items: unknown[] } };
+      const body = (await res.json()) as {
+        data: { page: number; limit: number; items: unknown[] };
+      };
       expect(body.data.page).toBe(1);
       expect(body.data.limit).toBe(9);
       expect(body.data.items.length).toBeLessThanOrEqual(9);
@@ -212,7 +249,9 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
 
     it("orders by published date descending with nulls last", async () => {
       const res = await app.request("/api/public/articles?limit=100");
-      const body = (await res.json()) as { data: { items: Array<{ slug: string }> } };
+      const body = (await res.json()) as {
+        data: { items: Array<{ slug: string }> };
+      };
       const slugs = body.data.items.map((item) => item.slug);
       const newest = slugs.indexOf(publishedSlug);
       const older = slugs.indexOf(olderPublishedSlug);
@@ -239,7 +278,9 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
     };
 
     it("returns only trending articles ordered by sort order", async () => {
-      const res = await app.request("/api/public/articles?trending=true&limit=100");
+      const res = await app.request(
+        "/api/public/articles?trending=true&limit=100",
+      );
       expect(res.status).toBe(200);
       const body = (await res.json()) as TrendingBody;
       expect(body.data.items.every((item) => item.isTrending)).toBe(true);
@@ -254,7 +295,9 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
     });
 
     it("respects the limit", async () => {
-      const res = await app.request("/api/public/articles?trending=true&limit=1");
+      const res = await app.request(
+        "/api/public/articles?trending=true&limit=1",
+      );
       expect(res.status).toBe(200);
       const body = (await res.json()) as TrendingBody;
       expect(body.data.limit).toBe(1);
@@ -331,14 +374,24 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
       const res = await app.request("/api/public/faqs");
       expect(res.status).toBe(200);
       const body = (await res.json()) as {
-        data: Array<{ id: string; question: string; answer: string; imageUrl: string | null; defaultOpen: boolean }>;
+        data: Array<{
+          id: string;
+          question: string;
+          answer: string;
+          imageUrl: string | null;
+          defaultOpen: boolean;
+        }>;
       };
       const questions = body.data.map((item) => item.question);
       expect(questions).toContain(enabledFaqEarly);
       expect(questions).toContain(enabledFaqLate);
       expect(questions).not.toContain(disabledFaq);
-      expect(questions.indexOf(enabledFaqEarly)).toBeLessThan(questions.indexOf(enabledFaqLate));
-      expect(body.data.find((item) => item.question === enabledFaqEarly)).toEqual({
+      expect(questions.indexOf(enabledFaqEarly)).toBeLessThan(
+        questions.indexOf(enabledFaqLate),
+      );
+      expect(
+        body.data.find((item) => item.question === enabledFaqEarly),
+      ).toEqual({
         id: expect.any(String),
         question: enabledFaqEarly,
         answer: "Early answer",
@@ -353,7 +406,14 @@ describe.skipIf(!testDatabaseUrl)("public content endpoints", () => {
       const res = await app.request("/api/public/site");
       expect(res.status).toBe(200);
       const body = (await res.json()) as { data: Record<string, unknown> };
-      for (const key of ["settings", "header", "hero", "trending", "faq", "footer"]) {
+      for (const key of [
+        "settings",
+        "header",
+        "hero",
+        "trending",
+        "faq",
+        "footer",
+      ]) {
         expect(body.data).toHaveProperty(key);
       }
       const data = body.data as {

@@ -1,4 +1,7 @@
-import { useWebsiteStatus, type WebsiteStatus } from "../hooks/useWebsiteStatus";
+import {
+  useWebsiteStatus,
+  type WebsiteStatus,
+} from "../hooks/useWebsiteStatus";
 
 const STATUS_LABEL: Record<WebsiteStatus, string> = {
   checking: "Memeriksa...",

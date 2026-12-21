@@ -68,9 +68,7 @@ const checkboxClass =
 
 const jsonHeaders = { "Content-Type": "application/json" };
 
-function toSettingsForm(
-  settings: FooterSettingsDto | null,
-): FooterSettingsDto {
+function toSettingsForm(settings: FooterSettingsDto | null): FooterSettingsDto {
   if (!settings) return EMPTY_SETTINGS;
   return {
     brandDescription: settings.brandDescription,
@@ -102,8 +100,7 @@ function FooterBlocker({ when }: { when: boolean }) {
 
 export default function FooterPage() {
   const toast = useToast();
-  const [settings, setSettings] =
-    useState<FooterSettingsDto>(EMPTY_SETTINGS);
+  const [settings, setSettings] = useState<FooterSettingsDto>(EMPTY_SETTINGS);
   const [baseline, setBaseline] = useState<FooterSettingsDto>(EMPTY_SETTINGS);
   const [columns, setColumns] = useState<FooterColumnDto[]>([]);
   const [links, setLinks] = useState<FooterLinkDto[]>([]);
@@ -112,8 +109,9 @@ export default function FooterPage() {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  const [columnEditor, setColumnEditor] =
-    useState<ColumnEditorState | null>(null);
+  const [columnEditor, setColumnEditor] = useState<ColumnEditorState | null>(
+    null,
+  );
   const [columnError, setColumnError] = useState<string | null>(null);
   const [isSavingColumn, setIsSavingColumn] = useState(false);
 
@@ -221,7 +219,11 @@ export default function FooterPage() {
       if (id) {
         const saved = await adminFetch<FooterColumnDto>(
           `/api/admin/footer-columns/${id}`,
-          { method: "PUT", headers: jsonHeaders, body: JSON.stringify({ title }) },
+          {
+            method: "PUT",
+            headers: jsonHeaders,
+            body: JSON.stringify({ title }),
+          },
         );
         setColumns((current) =>
           current.map((column) => (column.id === id ? saved : column)),
@@ -230,7 +232,11 @@ export default function FooterPage() {
       } else {
         const created = await adminFetch<FooterColumnDto>(
           "/api/admin/footer-columns",
-          { method: "POST", headers: jsonHeaders, body: JSON.stringify({ title }) },
+          {
+            method: "POST",
+            headers: jsonHeaders,
+            body: JSON.stringify({ title }),
+          },
         );
         setColumns((current) => [...current, created]);
         toast.success("Kolom footer berhasil ditambahkan.");
@@ -251,7 +257,9 @@ export default function FooterPage() {
       await adminFetch(`/api/admin/footer-columns/${target.id}`, {
         method: "DELETE",
       });
-      setColumns((current) => current.filter((column) => column.id !== target.id));
+      setColumns((current) =>
+        current.filter((column) => column.id !== target.id),
+      );
       setLinks((current) =>
         current.filter((link) => link.columnId !== target.id),
       );
@@ -313,7 +321,11 @@ export default function FooterPage() {
       if (id) {
         const saved = await adminFetch<FooterLinkDto>(
           `/api/admin/footer-links/${id}`,
-          { method: "PUT", headers: jsonHeaders, body: JSON.stringify(payload) },
+          {
+            method: "PUT",
+            headers: jsonHeaders,
+            body: JSON.stringify(payload),
+          },
         );
         setLinks((current) =>
           current.map((link) => (link.id === id ? saved : link)),
@@ -322,7 +334,11 @@ export default function FooterPage() {
       } else {
         const created = await adminFetch<FooterLinkDto>(
           "/api/admin/footer-links",
-          { method: "POST", headers: jsonHeaders, body: JSON.stringify(payload) },
+          {
+            method: "POST",
+            headers: jsonHeaders,
+            body: JSON.stringify(payload),
+          },
         );
         setLinks((current) => [...current, created]);
         toast.success("Link footer berhasil ditambahkan.");
@@ -356,9 +372,7 @@ export default function FooterPage() {
         ),
       );
       toast.success(
-        nextVisible
-          ? "Link footer ditampilkan."
-          : "Link footer disembunyikan.",
+        nextVisible ? "Link footer ditampilkan." : "Link footer disembunyikan.",
       );
     } catch {
       toast.error("Gagal mengubah status link footer. Coba lagi.");
@@ -480,7 +494,10 @@ export default function FooterPage() {
                   />
                 </FormField>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Email Kontak" htmlFor="footer-contact-email">
+                  <FormField
+                    label="Email Kontak"
+                    htmlFor="footer-contact-email"
+                  >
                     <input
                       id="footer-contact-email"
                       type="email"
@@ -532,9 +549,7 @@ export default function FooterPage() {
             </section>
 
             <section className="rounded-2xl border border-line bg-surface p-6">
-              <h2 className="text-base font-semibold text-ink">
-                Newsletter
-              </h2>
+              <h2 className="text-base font-semibold text-ink">Newsletter</h2>
               <p className="mt-1 text-sm text-ink-secondary">
                 Label dan teks pada formulir berlangganan di footer.
               </p>
@@ -740,7 +755,10 @@ export default function FooterPage() {
                             : `Link baru - ${column.title}`}
                         </h3>
                         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                          <FormField label="Label Link" htmlFor="footer-link-label">
+                          <FormField
+                            label="Label Link"
+                            htmlFor="footer-link-label"
+                          >
                             <input
                               id="footer-link-label"
                               className={inputClass}
@@ -754,7 +772,10 @@ export default function FooterPage() {
                               }
                             />
                           </FormField>
-                          <FormField label="Tautan Link" htmlFor="footer-link-href">
+                          <FormField
+                            label="Tautan Link"
+                            htmlFor="footer-link-href"
+                          >
                             <input
                               id="footer-link-href"
                               className={inputClass}

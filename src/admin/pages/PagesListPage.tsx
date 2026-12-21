@@ -223,9 +223,7 @@ export default function PagesListPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(`/admin/pages/${page.id}`)
-                          }
+                          onClick={() => navigate(`/admin/pages/${page.id}`)}
                           aria-label={`Edit ${page.title}`}
                           className="rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
                         >
