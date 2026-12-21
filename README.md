@@ -104,6 +104,25 @@ neon neon-auth domain add https://agrob-blog.yandlaawe.workers.dev   # productio
 - Daftarkan origin hasil deploy sebagai trusted domain Neon Auth dan di
   `ALLOWED_ORIGINS` pada function (`neon deploy --env .env.local`).
 
+**CI/CD (GitHub Actions)** - `.github/workflows/deploy.yml`
+
+Push ke `main` dan pull request menjalankan lint, typecheck, test, dan build.
+Push ke `main` (atau `workflow_dispatch`) lalu men-deploy Worker `agrob-blog`
+bila repository memiliki:
+
+- Secrets: `CLOUDFLARE_API_TOKEN` (token dengan izin Workers Scripts: Edit) dan
+  `CLOUDFLARE_ACCOUNT_ID`.
+- Variables: `VITE_API_BASE_URL` dan `VITE_NEON_AUTH_URL` (nilai sama dengan
+  `.env.local`, dipakai saat build).
+
+**Alternatif: Workers Builds (auto-deploy dari sisi Cloudflare)**
+
+Di dashboard Cloudflare (Workers & Pages > `agrob-blog` > Settings > Build),
+hubungkan repository GitHub, lalu set build command
+`npm ci && npm run build`, deploy command `npx wrangler deploy`, dan build
+variable `VITE_API_BASE_URL` + `VITE_NEON_AUTH_URL`. Koneksi GitHub butuh
+otorisasi akun pemilik repo lewat dashboard (API menolak tanpa OAuth).
+
 ## Catatan free plan & limitasi
 
 - Compute Neon auto-suspend saat idle sehingga request pertama bisa lambat
