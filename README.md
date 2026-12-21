@@ -110,10 +110,15 @@ Push ke `main` dan pull request menjalankan lint, typecheck, test, dan build.
 Push ke `main` (atau `workflow_dispatch`) lalu men-deploy Worker `agrob-blog`
 bila repository memiliki:
 
-- Secrets: `CLOUDFLARE_API_TOKEN` (token dengan izin Workers Scripts: Edit) dan
-  `CLOUDFLARE_ACCOUNT_ID`.
+- Secrets: `CLOUDFLARE_API_TOKEN` (token dengan izin Workers Editor / Workers
+  Scripts: Edit) dan `CLOUDFLARE_ACCOUNT_ID`.
 - Variables: `VITE_API_BASE_URL` dan `VITE_NEON_AUTH_URL` (nilai sama dengan
   `.env.local`, dipakai saat build).
+
+Catatan: deploy dari Actions tampil di dashboard Cloudflare dengan sumber
+`wrangler` (label "Manually deployed") karena unggahan lewat API - itu bukan
+deploy manual. Label build dari Git hanya muncul bila memakai Workers Builds;
+jangan aktifkan keduanya bersamaan agar tidak deploy ganda.
 
 **Alternatif: Workers Builds (auto-deploy dari sisi Cloudflare)**
 
