@@ -26,9 +26,27 @@ jobs:
       - run: npm run test
       - run: npm run build
 
+  dependencies:
+    name: Dependency health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate dependency tree
+        run: npm ls --all
+      - name: Report outdated packages
+        run: npm outdated || true
+      - name: Report vulnerabilities
+        continue-on-error: true
+        run: npm audit
+
   deploy:
     name: Deploy to Cloudflare Workers
-    needs: verify
+    needs: [verify, dependencies]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

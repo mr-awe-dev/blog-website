@@ -120,6 +120,17 @@ Catatan: deploy dari Actions tampil di dashboard Cloudflare dengan sumber
 deploy manual. Label build dari Git hanya muncul bila memakai Workers Builds;
 jangan aktifkan keduanya bersamaan agar tidak deploy ganda.
 
+**Dependabot & dependency health**
+
+- `.github/dependabot.yml` memeriksa dependensi npm setiap minggu (minor/patch
+  digabung dalam satu PR, major satu per satu) dan GitHub Actions setiap bulan.
+  Setiap PR melewati job verify sehingga versi yang tidak kompatibel tertangkap
+  sebelum merge.
+- Job `dependencies` memvalidasi dependency tree (`npm ls --all` - memblokir
+  deploy bila rusak), melaporkan paket usang (`npm outdated`), dan kerentanan
+  (`npm audit`, non-blocking sampai advisory dibereskan; target berikutnya
+  `npm audit --omit=dev --audit-level=high` yang memblokir).
+
 **Alternatif: Workers Builds (auto-deploy dari sisi Cloudflare)**
 
 Di dashboard Cloudflare (Workers & Pages > `agrob-blog` > Settings > Build),
