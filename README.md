@@ -106,19 +106,20 @@ neon neon-auth domain add https://agrob-blog.yandlaawe.workers.dev   # productio
 
 **CI/CD (GitHub Actions)** - `.github/workflows/deploy.yml`
 
-Push ke `main` dan pull request menjalankan lint, typecheck, test, dan build.
-Push ke `main` (atau `workflow_dispatch`) lalu men-deploy Worker `agrob-blog`
-bila repository memiliki:
+Push ke `main` dan pull request menjalankan lint, typecheck, test, build, serta
+pemeriksaan dependensi. Deploy otomatis ke Cloudflare dilakukan oleh **Workers
+Builds** (integrasi Git di dashboard Cloudflare); job `deploy` di Actions hanya
+berjalan lewat `workflow_dispatch` sebagai fallback manual dan membutuhkan:
 
 - Secrets: `CLOUDFLARE_API_TOKEN` (token dengan izin Workers Editor / Workers
   Scripts: Edit) dan `CLOUDFLARE_ACCOUNT_ID`.
 - Variables: `VITE_API_BASE_URL` dan `VITE_NEON_AUTH_URL` (nilai sama dengan
   `.env.local`, dipakai saat build).
 
-Catatan: deploy dari Actions tampil di dashboard Cloudflare dengan sumber
-`wrangler` (label "Manually deployed") karena unggahan lewat API - itu bukan
-deploy manual. Label build dari Git hanya muncul bila memakai Workers Builds;
-jangan aktifkan keduanya bersamaan agar tidak deploy ganda.
+Catatan: deploy lewat Actions (`workflow_dispatch`) tampil di dashboard
+Cloudflare dengan sumber `wrangler` (label "Manually deployed") - itu bukan
+deploy manual oleh orang lain. Deploy dari push tampil sebagai build Git
+melalui Workers Builds.
 
 **Dependabot & dependency health**
 
@@ -131,13 +132,13 @@ jangan aktifkan keduanya bersamaan agar tidak deploy ganda.
   (`npm audit`, non-blocking sampai advisory dibereskan; target berikutnya
   `npm audit --omit=dev --audit-level=high` yang memblokir).
 
-**Alternatif: Workers Builds (auto-deploy dari sisi Cloudflare)**
+**Deploy otomatis: Workers Builds (sisi Cloudflare)**
 
-Di dashboard Cloudflare (Workers & Pages > `agrob-blog` > Settings > Build),
-hubungkan repository GitHub, lalu set build command
+Di dashboard Cloudflare (Workers & Pages > `agrob-blog` > Settings > Build)
+repository GitHub terhubung ke branch `main` dengan build command
 `npm ci && npm run build`, deploy command `npx wrangler deploy`, dan build
-variable `VITE_API_BASE_URL` + `VITE_NEON_AUTH_URL`. Koneksi GitHub butuh
-otorisasi akun pemilik repo lewat dashboard (API menolak tanpa OAuth).
+variable `VITE_API_BASE_URL` + `VITE_NEON_AUTH_URL`. Setiap push ke `main`
+menghasilkan deployment dari Git.
 
 ## Catatan free plan & limitasi
 
